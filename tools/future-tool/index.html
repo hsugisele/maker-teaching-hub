@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>教學工具擴充範本 | 生活科技數位教學平台</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background-color: #f5f7fa;
+        color: #1f2937;
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 840px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      .header {
+        background-color: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+      }
+      .brand {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 6px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        color: #1f2937;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .card {
+        margin: 36px 0;
+        padding: 32px;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+      }
+      .kicker {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #2563eb;
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 26px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #64748b;
+      }
+      .steps {
+        margin: 20px 0 0;
+        padding-left: 20px;
+        color: #1f2937;
+      }
+      .steps li {
+        margin-bottom: 8px;
+      }
+      code {
+        padding: 2px 6px;
+        border-radius: 4px;
+        background-color: #eef2f7;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container header-row">
+        <span id="header-title" class="brand">新教學工具擴充範本</span>
+        <a href="../../index.html" class="back-link">← 返回教學平台</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <p class="kicker">Phase 1 · 獨立工具子網站標準範本</p>
+        <h1 id="tool-heading">新教學工具開發中</h1>
+        <p id="tool-desc">
+          此頁面為生活科技數位教學平台新增工具時的標準獨立入口範本，採相對路徑與入口首頁串接。
+        </p>
+        <ol class="steps">
+          <li>在 <code>tools/</code> 下建立獨立資料夾與 <code>index.html</code>。</li>
+          <li>所有 CSS、JS 與圖片皆保留於該工具資料夾內，避免全域衝突。</li>
+          <li>使用相對連結 <code>../../index.html</code> 返回平台首頁，相容 GitHub Pages 子目錄部署。</li>
+          <li>於 <code>data/tools.json</code> 新增一筆設定後即可在首頁動態顯示。</li>
+        </ol>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const PRESETS = {
+          'arduino-lab': {
+            title: 'Arduino 程式學習工具（規劃中）',
+            desc: '預計整合數位/類比腳位接線圖解與感測器控制程式範例，目前為 Phase 1 擴充佔位頁。',
+          },
+          'python-practice': {
+            title: 'Python 程式練習（規劃中）',
+            desc: '預計提供國中生活科技與資訊科技基礎語法測驗與互動練習題庫，目前為 Phase 1 擴充佔位頁。',
+          },
+          'ai-vision': {
+            title: 'AI 視覺辨識教學（規劃中）',
+            desc: '預計示範影像特徵分類與智慧生活科技應用情境，目前為 Phase 1 擴充佔位頁。',
+          },
+        };
+        const params = new URLSearchParams(window.location.search);
+        const key = params.get('tool');
+        if (key && PRESETS[key]) {
+          document.getElementById('header-title').textContent = PRESETS[key].title;
+          document.getElementById('tool-heading').textContent = PRESETS[key].title;
+          document.getElementById('tool-desc').textContent = PRESETS[key].desc;
+        }
+      })();
+    </script>
+  </body>
+</html>

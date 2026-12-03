@@ -1,0 +1,6 @@
+{
+  "name": "生活科技數位教學平台 | My Teaching Hub",
+  "description": "個人生活科技數位教學工具整合平台，採用 Monorepo 與 JSON 動態管理架構，整合課堂互動、技能練習、創客設計與程式教育等獨立教學網站。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>打字練習系統 | 生活科技數位教學平台</title>
+    <link rel="stylesheet" href="./css/typing.css" />
+  </head>
+  <body>
+    <header class="tool-header">
+      <div class="tool-container header-row">
+        <span class="tool-title">打字練習系統</span>
+        <a href="../../index.html" class="back-hub-link">← 返回教學平台</a>
+      </div>
+    </header>
+
+    <main class="tool-container main-wrap">
+      <section class="typing-card">
+        <div class="lesson-bar">
+          <label for="lesson-select">練習單元：</label>
+          <select id="lesson-select" class="lesson-select">
+            <option value="0">單元一：生活科技常用詞彙</option>
+            <option value="1">單元二：Arduino 與程式基礎字詞</option>
+            <option value="2">單元三：創客加工與安全守則</option>
+          </select>
+          <button id="restart-typing-btn" type="button" class="btn-outline">重新開始</button>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-item">
+            <span class="metric-label">速度 (WPM)</span>
+            <strong id="wpm-value" class="metric-value tabular-nums">0</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">正確率</span>
+            <strong id="acc-value" class="metric-value tabular-nums">100%</strong>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">完成進度</span>
+            <strong id="prog-value" class="metric-value tabular-nums">0%</strong>
+          </div>
+        </div>
+
+        <div id="prompt-box" class="prompt-box" aria-live="polite"></div>
+
+        <label for="typing-input" class="sr-only">輸入練習文字</label>
+        <input
+          id="typing-input"
+          type="text"
+          class="typing-input"
+          placeholder="請依照上方範例文字開始輸入…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p id="typing-status" class="typing-status">開始輸入第一個字元即自動計時</p>
+      </section>
+    </main>
+
+    <script type="module" src="./js/typing.js"></script>
+  </body>
+</html>

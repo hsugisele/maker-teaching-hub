@@ -1,0 +1,86 @@
+[
+  {
+    "id": "lottery",
+    "name": "幸運抽獎系統",
+    "description": "課堂分組與隨機點名抽獎工具，支援名單匯入與抽籤紀錄，提升課堂互動參與感。",
+    "category": "教學互動",
+    "icon": "ticket",
+    "path": "tools/lottery/",
+    "status": "active",
+    "featured": true,
+    "createdAt": "2026-12-01",
+    "tags": ["抽獎", "課堂活動", "互動", "隨機點名"]
+  },
+  {
+    "id": "typing",
+    "name": "打字練習系統",
+    "description": "專為學生設計的鍵盤指法與中英文打字速度訓練工具，即時統計 WPM 與正確率。",
+    "category": "技能練習",
+    "icon": "keyboard",
+    "path": "tools/typing/",
+    "status": "active",
+    "featured": true,
+    "createdAt": "2026-12-01",
+    "tags": ["打字", "鍵盤", "練習", "資訊技能"]
+  },
+  {
+    "id": "laser-tag",
+    "name": "雷射切割吊牌設計",
+    "description": "線上參數化吊牌造型設計與文字排版工具，協助學生快速產出雷射切割加工圖面。",
+    "category": "創客設計",
+    "icon": "scan-line",
+    "path": "tools/laser-tag/",
+    "status": "active",
+    "featured": true,
+    "createdAt": "2026-12-01",
+    "tags": ["雷射切割", "吊牌", "設計", "創客"]
+  },
+  {
+    "id": "arduino-lab",
+    "name": "Arduino 程式學習工具",
+    "description": "結合接線圖解與基礎感測器範例的程式互動教材，適合國中生活科技控制單元。",
+    "category": "程式教育",
+    "icon": "cpu",
+    "path": "tools/future-tool/?tool=arduino-lab",
+    "status": "coming-soon",
+    "featured": false,
+    "createdAt": "2026-12-02",
+    "tags": ["Arduino", "感測器", "程式設計", "微控制器"]
+  },
+  {
+    "id": "python-practice",
+    "name": "Python 程式練習",
+    "description": "循序漸進的 Python 基礎語法與邏輯測驗題庫，支援即時題目練習與觀念提示。",
+    "category": "程式教育",
+    "icon": "code",
+    "path": "tools/future-tool/?tool=python-practice",
+    "status": "coming-soon",
+    "featured": false,
+    "createdAt": "2026-11-28",
+    "tags": ["Python", "程式設計", "練習", "邏輯運算"]
+  },
+  {
+    "id": "ai-vision",
+    "name": "AI 視覺辨識教學",
+    "description": "認識影像特徵、分類模型與生活科技智慧應用的互動式 AI 體驗教具。",
+    "category": "AI 應用",
+    "icon": "eye",
+    "path": "tools/future-tool/?tool=ai-vision",
+    "status": "coming-soon",
+    "featured": false,
+    "createdAt": "2026-11-25",
+    "tags": ["AI", "視覺辨識", "影像分類", "人工智慧"]
+  },
+  {
+    "id": "future-tool",
+    "name": "新教學工具擴充範本",
+    "description": "展示獨立子網站結構、相對路徑返回導覽與樣式隔離規範的 Phase 1 標準開發範本。",
+    "category": "其他工具",
+    "icon": "wrench",
+    "path": "tools/future-tool/",
+    "status": "development",
+    "featured": false,
+    "createdAt": "2026-12-03",
+    "tags": ["範本", "架構測試", "開發中", "擴充指南"]
+  }
+]

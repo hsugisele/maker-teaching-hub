@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>生活科技數位教學平台 | My Teaching Hub</title>
+    <meta
+      name="description"
+      content="個人生活科技數位教學工具整合平台，採用 Monorepo 與 JSON 動態管理架構，整合課堂互動、技能練習、創客設計與程式教育等獨立教學網站。"
+    />
+    <meta property="og:title" content="生活科技數位教學平台 | My Teaching Hub" />
+    <meta
+      property="og:description"
+      content="將教學需求轉化為數位工具，讓學習更有效率。集中管理生活科技課堂互動、打字練習、雷切設計與程式教育工具。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/hub-logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#catalog">跳至教學工具目錄</a>
+
+    <!-- A. Header 導覽列（三區段單列架構） -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: 單一文字品牌標誌 -->
+        <a href="#hero" class="brand-link">
+          <img
+            src="./assets/icons/hub-logo.svg"
+            alt=""
+            width="28"
+            height="28"
+            class="brand-icon"
+          />
+          <span class="brand-name">生活科技數位教學平台</span>
+        </a>
+
+        <!-- Zone 2: 簡潔單行導覽連結 -->
+        <nav class="main-nav" aria-label="主要導覽">
+          <a href="#hero" class="nav-link">首頁</a>
+          <a href="#featured-section" class="nav-link">精選工具</a>
+          <a href="#catalog" class="nav-link">所有工具</a>
+        </nav>
+
+        <!-- Zone 3: 單一主要行動按鈕 + 行動版選單鈕 -->
+        <div class="header-actions">
+          <a href="#catalog" class="header-cta">探索工具庫</a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="mobile-menu-btn"
+            aria-label="開啟導覽選單"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 行動版摺疊導覽 -->
+      <nav id="mobile-nav" class="mobile-nav" aria-label="行動版導覽" hidden>
+        <div class="container mobile-nav-inner">
+          <a href="#hero" class="mobile-nav-link">首頁</a>
+          <a href="#featured-section" class="mobile-nav-link">精選工具</a>
+          <a href="#catalog" class="mobile-nav-link">所有工具</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <!-- B. Hero 主視覺區 -->
+      <section id="hero" class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker">My Teaching Hub · 數位教具整合入口</p>
+            <h1 class="hero-title">生活科技數位教學平台</h1>
+            <p class="hero-subtitle">將教學需求轉化為數位工具，讓學習更有效率。</p>
+            <p class="hero-desc">
+              以單一 Monorepo 架構整合課堂互動、鍵盤技能、雷射切割設計與程式教育等獨立網站，讓教師快速切換教材、學生免安裝即可立即操作。
+            </p>
+            <div class="hero-actions">
+              <a href="#catalog" class="btn-primary">瀏覽全部工具</a>
+            </div>
+          </div>
+
+          <div class="hero-media">
+            <div class="hero-frame">
+              <img
+                id="hero-illustration"
+                src="./assets/images/hero-maker-toolbox.jpg"
+                alt="生活科技數位教學工作桌示意圖，包含筆電、雷射切割吊牌、微控制器電路與製圖尺規"
+                class="hero-image"
+                referrerpolicy="no-referrer"
+              />
+              <div id="hero-fallback" class="hero-fallback" hidden>
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                  <path d="M2 20h20"></path>
+                  <path d="m9 10 2 2 4-4"></path>
+                </svg>
+                <p>生活科技數位教學工具箱</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 精選教學工具區（由 tools.json featured=true 動態產生） -->
+      <section id="featured-section" class="section-block section-featured">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">精選課堂工具</h2>
+              <p class="section-subtitle">目前已上線並可直接於課堂教學使用的核心數位工具</p>
+            </div>
+          </div>
+          <div id="featured-grid" class="tools-grid tools-grid-featured"></div>
+        </div>
+      </section>
+
+      <!-- C / D / E. 搜尋、分類導覽與所有工具卡片區 -->
+      <section id="catalog" class="section-block section-catalog">
+        <div class="container">
+          <div class="section-header catalog-header">
+            <div>
+              <h2 class="section-title">所有教學工具</h2>
+              <p class="section-subtitle">透過關鍵字搜尋、分類篩選或建立時間排序快速定位所需教具</p>
+            </div>
+            <p id="result-count" class="result-count tabular-nums" aria-live="polite">
+              讀取中…
+            </p>
+          </div>
+
+          <!-- C. 搜尋與排序工具列 -->
+          <div class="toolbar" role="search" aria-label="搜尋與篩選教學工具">
+            <div class="search-field-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <label for="search-input" class="sr-only">搜尋教學工具名稱、描述、分類或標籤</label>
+              <input
+                id="search-input"
+                type="search"
+                class="search-input"
+                placeholder="搜尋工具名稱、分類、描述或關鍵字（例如：抽獎、打字、Arduino）"
+                autocomplete="off"
+              />
+              <button
+                id="search-clear-btn"
+                type="button"
+                class="search-clear-btn"
+                aria-label="清除搜尋文字"
+                hidden
+              >
+                清除
+              </button>
+            </div>
+
+            <div class="toolbar-controls">
+              <button
+                id="featured-toggle"
+                type="button"
+                class="filter-toggle-btn"
+                aria-pressed="false"
+              >
+                僅看精選
+              </button>
+
+              <div class="sort-wrap">
+                <label for="sort-select" class="sort-label">排序方式</label>
+                <select id="sort-select" class="sort-select">
+                  <option value="featured">精選優先</option>
+                  <option value="newest">最新建立</option>
+                  <option value="name">工具名稱</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- D. 分類導覽區（由 tools.json 動態產生） -->
+          <div
+            id="category-bar"
+            class="category-bar"
+            role="group"
+            aria-label="工具分類篩選"
+          ></div>
+
+          <!-- E. 工具卡片區 -->
+          <div id="tools-grid" class="tools-grid" aria-live="polite"></div>
+
+          <!-- 載入中 / 空結果 / 錯誤提示區 -->
+          <div id="state-message" class="state-message" hidden></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- F. Footer 頁尾 -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-info">
+          <p class="footer-brand">生活科技數位教學平台（My Teaching Hub）</p>
+          <p class="footer-meta">
+            國中生活科技與資訊科技教學專用整合入口 · 版本 V1.0 · &copy; 2026 Maker Teaching Hub
+          </p>
+        </div>
+        <button id="back-to-top-btn" type="button" class="back-to-top-btn">
+          回到頁面頂端 ↑
+        </button>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
