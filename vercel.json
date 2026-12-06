@@ -22,43 +22,37 @@
     {
       "source": "/tools/laser-tag",
       "destination": {
-        "service": "laser-tag",
-        "path": "/"
+        "service": "laser-tag"
       }
     },
     {
       "source": "/tools/laser-tag/(.*)",
       "destination": {
-        "service": "laser-tag",
-        "path": "/$1"
+        "service": "laser-tag"
       }
     },
     {
       "source": "/tools/lottery",
       "destination": {
-        "service": "lottery",
-        "path": "/"
+        "service": "lottery"
       }
     },
     {
       "source": "/tools/lottery/(.*)",
       "destination": {
-        "service": "lottery",
-        "path": "/$1"
+        "service": "lottery"
       }
     },
     {
       "source": "/tools/typing",
       "destination": {
-        "service": "typing",
-        "path": "/"
+        "service": "typing"
       }
     },
     {
       "source": "/tools/typing/(.*)",
       "destination": {
-        "service": "typing",
-        "path": "/$1"
+        "service": "typing"
       }
     },
     {

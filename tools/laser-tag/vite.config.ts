@@ -7,12 +7,15 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     base: '/tools/laser-tag/',
+    build: {
+      outDir: 'dist/tools/laser-tag',
+      emptyOutDir: true,
+    },
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/tools/laser-tag/src/assets and ensures
+      // dist/index.html exists alongside the subpath output.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -20,11 +23,17 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const distRoot = path.resolve(__dirname, 'dist');
+          const subDistDir = path.resolve(distRoot, 'tools/laser-tag');
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+          const distAssets = path.resolve(subDistDir, 'src/assets');
+          if (fs.existsSync(subDistDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const subIndex = path.resolve(subDistDir, 'index.html');
+          const rootIndex = path.resolve(distRoot, 'index.html');
+          if (fs.existsSync(subIndex)) {
+            fs.copyFileSync(subIndex, rootIndex);
           }
         },
       },
