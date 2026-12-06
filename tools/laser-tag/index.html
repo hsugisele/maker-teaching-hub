@@ -3,54 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>雷射切割吊牌設計 | 生活科技數位教學平台</title>
-    <link rel="stylesheet" href="./css/laser-tag.css" />
+    <title>客製化雷雕鑰匙圈設計器 — Keychain Designer Studio</title>
+    <meta name="description" content="免登入線上客製化雷雕鑰匙圈設計工作室，支援 mm 精準尺寸、拖曳排版、文字轉向量路徑與分層 SVG 匯出。" />
+    <meta property="og:title" content="客製化雷雕鑰匙圈設計器 — Keychain Designer Studio" />
+    <meta property="og:description" content="免登入線上客製化雷雕鑰匙圈設計工作室，支援 mm 精準尺寸、拖曳排版、文字轉向量路徑與分層 SVG 匯出。" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;700&family=Yuji+Mai&family=Yuji+Syuku&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/earlyaccess/cwtexkai.css"
+      rel="stylesheet"
+    />
   </head>
-  <body>
-    <header class="tool-header">
-      <div class="tool-container header-row">
-        <span class="tool-title">雷射切割吊牌設計</span>
-        <a href="../../index.html" class="back-hub-link">← 返回教學平台</a>
-      </div>
-    </header>
-
-    <main class="tool-container designer-grid">
-      <section class="preview-panel" aria-label="吊牌預覽區">
-        <div class="preview-head">
-          <h1 class="panel-title">2D 加工圖面預覽（單位：mm）</h1>
-          <span class="cut-legend">紅線：切割輪廓 · 黑字：表面雕刻</span>
-        </div>
-        <div id="svg-stage" class="svg-stage"></div>
-        <p id="dimension-readout" class="dimension-readout"></p>
-      </section>
-
-      <section class="controls-panel" aria-label="參數設定區">
-        <h2 class="panel-title">吊牌參數設定</h2>
-
-        <div class="field-group">
-          <label for="tag-text-input">吊牌文字</label>
-          <input id="tag-text-input" type="text" value="MAKER 01" maxlength="18" />
-        </div>
-
-        <div class="field-group">
-          <label for="tag-width-input">寬度 (mm)：<span id="width-val">80</span></label>
-          <input id="tag-width-input" type="range" min="50" max="120" value="80" />
-        </div>
-
-        <div class="field-group">
-          <label for="tag-height-input">高度 (mm)：<span id="height-val">40</span></label>
-          <input id="tag-height-input" type="range" min="25" max="70" value="40" />
-        </div>
-
-        <div class="field-group">
-          <label for="hole-dia-input">吊孔直徑 (mm)：<span id="hole-val">5</span></label>
-          <input id="hole-dia-input" type="range" min="3" max="10" value="5" />
-        </div>
-
-        <button id="download-svg-btn" type="button" class="btn-primary">下載 SVG 切割檔</button>
-      </section>
-    </main>
-
-    <script type="module" src="./js/laser-tag.js"></script>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

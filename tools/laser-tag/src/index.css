@@ -1,0 +1,397 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "ChenYuluoyan";
+  src: url("https://cdn.jsdelivr.net/gh/Chenyu-otf/chenyuluoyan_thin@main/ChenYuluoyan-2.0-Thin.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio blueprint dot/grid backdrop */
+.studio-grid-bg {
+  background-color: #f1f5f9;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.65);
+}
+
+@keyframes tutModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tutFloatCycle {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, -4px);
+  }
+}
+
+/* Step 1: Brush drawing + fill + commit */
+@keyframes tutCatOutline {
+  0%, 6% { stroke-dashoffset: 280; }
+  46%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes tutCatDetails {
+  0%, 38% { opacity: 0; }
+  54%, 100% { opacity: 1; }
+}
+
+@keyframes tutCommitBox {
+  0%, 72% { opacity: 0; transform: scale(0.96); }
+  82%, 100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tutCursorStep1 {
+  0% { transform: translate(138px, 128px); opacity: 0; }
+  8% { transform: translate(140px, 126px); opacity: 1; }
+  20% { transform: translate(198px, 108px); opacity: 1; }
+  34% { transform: translate(198px, 166px); opacity: 1; }
+  46% { transform: translate(140px, 126px); opacity: 1; }
+  58% { transform: translate(170px, 148px); opacity: 1; }
+  70% { transform: translate(418px, 266px); opacity: 1; }
+  78% { transform: translate(418px, 266px) scale(0.9); opacity: 1; }
+  86%, 100% { transform: translate(418px, 266px) scale(1); opacity: 1; }
+}
+
+/* Step 2: Add text & styling under brush drawing */
+@keyframes tutTextAdd {
+  0%, 24% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  38%, 100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+@keyframes tutTextBoldSpread {
+  0%, 58% { letter-spacing: 0.04em; font-weight: 500; }
+  76%, 100% { letter-spacing: 0.16em; font-weight: 800; }
+}
+
+@keyframes tutBoldBtnActive {
+  0%, 56% { opacity: 0; }
+  62%, 100% { opacity: 1; }
+}
+
+@keyframes tutSliderThumb {
+  0%, 56% { transform: translateX(0px); }
+  76%, 100% { transform: translateX(36px); }
+}
+
+@keyframes tutCursorStep2 {
+  0% { transform: translate(390px, 250px); opacity: 0; }
+  12% { transform: translate(418px, 266px); opacity: 1; }
+  24% { transform: translate(418px, 266px) scale(0.9); }
+  34% { transform: translate(418px, 266px) scale(1); }
+  52% { transform: translate(360px, 198px); }
+  60% { transform: translate(360px, 198px) scale(0.9); }
+  72%, 100% { transform: translate(404px, 162px) scale(1); opacity: 1; }
+}
+
+/* Step 3: Marquee select brush + text -> one-click smooth contour */
+@keyframes tutMarqueeBox {
+  0%, 8% { opacity: 0; transform: scale(0.15); }
+  14% { opacity: 1; transform: scale(0.35); }
+  34% { opacity: 1; transform: scale(1); }
+  44%, 100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes tutMultiSelectBox {
+  0%, 32% { opacity: 0; }
+  36%, 64% { opacity: 1; }
+  76%, 100% { opacity: 0.35; }
+}
+
+@keyframes tutContourDrawA {
+  0%, 54% { stroke-dashoffset: 560; opacity: 0; }
+  58% { stroke-dashoffset: 560; opacity: 1; }
+  84%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes tutHoleAppearA {
+  0%, 72% { opacity: 0; transform: scale(0.5); }
+  84%, 100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tutBtnPulseStep3 {
+  0%, 42% { opacity: 0; }
+  48%, 58% { opacity: 1; }
+  72%, 100% { opacity: 0.85; }
+}
+
+@keyframes tutCursorStep3 {
+  0% { transform: translate(98px, 94px); opacity: 0; }
+  10% { transform: translate(98px, 94px); opacity: 1; }
+  34% { transform: translate(242px, 228px); opacity: 1; }
+  46% { transform: translate(418px, 206px); opacity: 1; }
+  54% { transform: translate(418px, 206px) scale(0.9); opacity: 1; }
+  64%, 100% { transform: translate(418px, 206px) scale(1); opacity: 1; }
+}
+
+/* Step 4: Move keyring hole & regenerate smooth arc around new hole */
+@keyframes tutHoleRelocate {
+  0%, 14% { transform: translate(0px, 0px); }
+  38%, 100% { transform: translate(-64px, 28px); }
+}
+
+@keyframes tutOldContourFade {
+  0%, 58% { opacity: 1; }
+  68%, 100% { opacity: 0; }
+}
+
+@keyframes tutOldContourDashed {
+  0%, 32% { opacity: 0; }
+  38%, 62% { opacity: 0.75; }
+  70%, 100% { opacity: 0; }
+}
+
+@keyframes tutNewContourDrawB {
+  0%, 60% { stroke-dashoffset: 560; opacity: 0; }
+  64% { stroke-dashoffset: 560; opacity: 1; }
+  86%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes tutHoleWarnBanner {
+  0%, 28% { opacity: 0; transform: translateY(4px); }
+  36%, 60% { opacity: 1; transform: translateY(0px); }
+  68%, 100% { opacity: 0; }
+}
+
+@keyframes tutHoleDoneBanner {
+  0%, 72% { opacity: 0; transform: translateY(4px); }
+  82%, 100% { opacity: 1; transform: translateY(0px); }
+}
+
+@keyframes tutCursorStep4 {
+  0% { transform: translate(170px, 88px); opacity: 0; }
+  10% { transform: translate(170px, 88px); opacity: 1; }
+  16% { transform: translate(170px, 88px) scale(0.9); }
+  38% { transform: translate(106px, 116px) scale(0.9); }
+  44% { transform: translate(106px, 116px) scale(1); }
+  54% { transform: translate(418px, 214px); }
+  60% { transform: translate(418px, 214px) scale(0.9); }
+  70%, 100% { transform: translate(418px, 214px) scale(1); opacity: 1; }
+}
+
+/* Step 5: Built-in 14 categories + custom image auto-contour + max 100mm */
+@keyframes tutUploadCardPulse {
+  0%, 20% { transform: translate(0px, 0px); opacity: 0.95; }
+  45%, 100% { transform: translate(148px, -10px); opacity: 0; }
+}
+
+@keyframes tutUploadPreview {
+  0%, 38% { opacity: 0; transform: scale(0.88); }
+  50%, 100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes tutUploadContour {
+  0%, 60% { stroke-dashoffset: 380; opacity: 0; }
+  64% { stroke-dashoffset: 380; opacity: 1; }
+  86%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes tutCursorStep5 {
+  0% { transform: translate(128px, 224px); opacity: 0; }
+  14% { transform: translate(128px, 224px); opacity: 1; }
+  42% { transform: translate(268px, 180px); opacity: 1; }
+  56% { transform: translate(418px, 206px); opacity: 1; }
+  64% { transform: translate(418px, 206px) scale(0.9); }
+  74%, 100% { transform: translate(418px, 206px) scale(1); opacity: 1; }
+}
+
+/* Step 6: Exploded 3 SVG layers (CUT / HOLE / ENGRAVE) + Download */
+@keyframes tutLayerCut {
+  0%, 18% { transform: translate(0px, 0px); }
+  52%, 100% { transform: translate(-26px, 20px); }
+}
+
+@keyframes tutLayerHole {
+  0%, 18% { transform: translate(0px, 0px); }
+  52%, 100% { transform: translate(0px, 0px); }
+}
+
+@keyframes tutLayerEngrave {
+  0%, 18% { transform: translate(0px, 0px); }
+  52%, 100% { transform: translate(26px, -20px); }
+}
+
+@keyframes tutDownloadCard {
+  0%, 58% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  72%, 100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+.tut-modal-enter {
+  animation: tutModalEnter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tut-cat-outline {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: tutCatOutline 5.4s ease-in-out infinite;
+}
+.tut-cat-details {
+  animation: tutCatDetails 5.4s ease-in-out infinite;
+}
+.tut-commit-box {
+  transform-origin: 170px 144px;
+  animation: tutCommitBox 5.4s ease-in-out infinite;
+}
+.tut-cursor-step1 {
+  animation: tutCursorStep1 5.4s ease-in-out infinite;
+}
+
+.tut-text-add {
+  animation: tutTextAdd 5.4s ease-out infinite;
+}
+.tut-text-bold-spread {
+  animation: tutTextBoldSpread 5.4s ease-in-out infinite;
+}
+.tut-bold-btn-active {
+  animation: tutBoldBtnActive 5.4s ease-in-out infinite;
+}
+.tut-slider-thumb {
+  animation: tutSliderThumb 5.4s ease-in-out infinite;
+}
+.tut-cursor-step2 {
+  animation: tutCursorStep2 5.4s ease-in-out infinite;
+}
+
+.tut-marquee-box {
+  transform-origin: 98px 94px;
+  animation: tutMarqueeBox 5.4s ease-in-out infinite;
+}
+.tut-multi-select-box {
+  animation: tutMultiSelectBox 5.4s ease-in-out infinite;
+}
+.tut-contour-draw-a {
+  stroke-dasharray: 560;
+  stroke-dashoffset: 560;
+  animation: tutContourDrawA 5.4s ease-in-out infinite;
+}
+.tut-hole-appear-a {
+  transform-origin: 170px 88px;
+  animation: tutHoleAppearA 5.4s ease-in-out infinite;
+}
+.tut-btn-pulse-step3 {
+  animation: tutBtnPulseStep3 5.4s ease-in-out infinite;
+}
+.tut-cursor-step3 {
+  animation: tutCursorStep3 5.4s ease-in-out infinite;
+}
+
+.tut-hole-relocate {
+  animation: tutHoleRelocate 5.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.tut-old-contour-fade {
+  animation: tutOldContourFade 5.4s ease-in-out infinite;
+}
+.tut-old-contour-dashed {
+  animation: tutOldContourDashed 5.4s ease-in-out infinite;
+}
+.tut-new-contour-draw-b {
+  stroke-dasharray: 560;
+  stroke-dashoffset: 560;
+  animation: tutNewContourDrawB 5.4s ease-in-out infinite;
+}
+.tut-hole-warn-banner {
+  animation: tutHoleWarnBanner 5.4s ease-in-out infinite;
+}
+.tut-hole-done-banner {
+  animation: tutHoleDoneBanner 5.4s ease-in-out infinite;
+}
+.tut-cursor-step4 {
+  animation: tutCursorStep4 5.4s ease-in-out infinite;
+}
+
+.tut-upload-card-pulse {
+  animation: tutUploadCardPulse 5.4s ease-in-out infinite;
+}
+.tut-upload-preview {
+  transform-origin: 256px 175px;
+  animation: tutUploadPreview 5.4s ease-in-out infinite;
+}
+.tut-upload-contour {
+  stroke-dasharray: 380;
+  stroke-dashoffset: 380;
+  animation: tutUploadContour 5.4s ease-in-out infinite;
+}
+.tut-cursor-step5 {
+  animation: tutCursorStep5 5.4s ease-in-out infinite;
+}
+
+.tut-layer-cut {
+  animation: tutLayerCut 5.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.tut-layer-hole {
+  animation: tutLayerHole 5.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.tut-layer-engrave {
+  animation: tutLayerEngrave 5.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.tut-download-card {
+  animation: tutDownloadCard 5.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.tut-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

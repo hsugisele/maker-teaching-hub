@@ -1,0 +1,6 @@
+{
+  "name": "客製化雷雕鑰匙圈設計器 Keychain Designer Studio",
+  "description": "免登入線上客製化雷雕鑰匙圈設計工作室，支援 mm 精準尺寸、拖曳排版、文字轉向量路徑與分層 SVG 匯出。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
