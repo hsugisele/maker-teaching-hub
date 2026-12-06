@@ -1,0 +1,71 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "vite"
+    },
+    "laser-tag": {
+      "root": "tools/laser-tag",
+      "framework": "vite"
+    },
+    "lottery": {
+      "root": "tools/lottery",
+      "framework": "vite"
+    },
+    "typing": {
+      "root": "tools/typing",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/tools/laser-tag",
+      "destination": {
+        "service": "laser-tag",
+        "path": "/"
+      }
+    },
+    {
+      "source": "/tools/laser-tag/(.*)",
+      "destination": {
+        "service": "laser-tag",
+        "path": "/$1"
+      }
+    },
+    {
+      "source": "/tools/lottery",
+      "destination": {
+        "service": "lottery",
+        "path": "/"
+      }
+    },
+    {
+      "source": "/tools/lottery/(.*)",
+      "destination": {
+        "service": "lottery",
+        "path": "/$1"
+      }
+    },
+    {
+      "source": "/tools/typing",
+      "destination": {
+        "service": "typing",
+        "path": "/"
+      }
+    },
+    {
+      "source": "/tools/typing/(.*)",
+      "destination": {
+        "service": "typing",
+        "path": "/$1"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}
