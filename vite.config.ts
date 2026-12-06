@@ -7,11 +7,20 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     base: './',
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          lottery: path.resolve(__dirname, 'tools/lottery/index.html'),
+          'laser-tag': path.resolve(__dirname, 'tools/laser-tag/index.html'),
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets and static Monorepo directories (data, assets, tools)
-      // into dist/ so root-relative URLs still resolve in production builds.
+      // Copies src/assets and non-Vite-bundled static directories (data, assets,
+      // typing, future-tool) into dist/ so all relative URLs resolve in production builds.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -28,7 +37,8 @@ export default defineConfig(() => {
             [path.resolve(__dirname, 'src/assets'), path.resolve(distDir, 'src/assets')],
             [path.resolve(__dirname, 'data'), path.resolve(distDir, 'data')],
             [path.resolve(__dirname, 'assets'), path.resolve(distDir, 'assets')],
-            [path.resolve(__dirname, 'tools'), path.resolve(distDir, 'tools')],
+            [path.resolve(__dirname, 'tools/typing'), path.resolve(distDir, 'tools/typing')],
+            [path.resolve(__dirname, 'tools/future-tool'), path.resolve(distDir, 'tools/future-tool')],
           ];
 
           for (const [srcPath, destPath] of copyTargets) {
