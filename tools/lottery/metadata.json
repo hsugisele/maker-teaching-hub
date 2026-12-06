@@ -1,0 +1,6 @@
+{
+  "name": "LUCKY ARCADE｜幸運抽獎樂園",
+  "description": "投入幸運值，抽出你的高光時刻！結合幸運大轉盤、幸運夾娃娃機與幸運拉霸機的互動式線上街機抽獎樂園。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

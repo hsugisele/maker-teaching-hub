@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', 'Noto Sans TC', system-ui, sans-serif;
+    --font-sans: 'Noto Sans TC', 'Outfit', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #100D2B;
+    color: #F8F7FF;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #100D2B;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2E2866;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #443B8F;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arcade subtle grid + radial depth background */
+.arcade-bg {
+  background-color: #100D2B;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 79, 163, 0.10) 0%, transparent 38%),
+    radial-gradient(circle at 82% 18%, rgba(53, 231, 255, 0.09) 0%, transparent 40%),
+    linear-gradient(rgba(53, 231, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(53, 231, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Neon sign flicker animation (compositor opacity only) */
+@keyframes neonSignPulse {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 12px rgba(255, 79, 163, 0.65)) drop-shadow(0 0 28px rgba(53, 231, 255, 0.35));
+  }
+  20%, 24%, 55% {
+    opacity: 0.82;
+    filter: drop-shadow(0 0 4px rgba(255, 79, 163, 0.3));
+  }
+}
+
+.neon-title-glow {
+  animation: neonSignPulse 6s infinite;
+}
+
+@keyframes cabinetShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-3px, 2px, 0); }
+  40% { transform: translate3d(3px, -2px, 0); }
+  60% { transform: translate3d(-2px, -2px, 0); }
+  80% { transform: translate3d(2px, 2px, 0); }
+}
+
+.animate-cabinet-shake {
+  animation: cabinetShake 0.28s infinite;
+}
+
+@keyframes chestRumble {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.04); }
+  20% { transform: translate3d(-4px, -2px, 0) rotate(-3deg) scale(1.06); }
+  40% { transform: translate3d(4px, 1px, 0) rotate(3deg) scale(1.06); }
+  60% { transform: translate3d(-4px, 2px, 0) rotate(-2deg) scale(1.07); }
+  80% { transform: translate3d(4px, -1px, 0) rotate(2deg) scale(1.07); }
+}
+
+.animate-chest-rumble {
+  animation: chestRumble 0.22s infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-title-glow,
+  .animate-cabinet-shake,
+  .animate-chest-rumble {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

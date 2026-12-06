@@ -3,55 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>幸運抽獎系統 | 生活科技數位教學平台</title>
-    <link rel="stylesheet" href="./css/lottery.css" />
+    <title>LUCKY ARCADE｜幸運抽獎樂園</title>
+    <meta name="description" content="投入幸運值，抽出你的高光時刻！結合幸運大轉盤、幸運夾娃娃機與幸運拉霸機的互動式線上街機抽獎樂園。" />
+    <meta property="og:title" content="LUCKY ARCADE｜幸運抽獎樂園" />
+    <meta property="og:description" content="投入幸運值，抽出你的高光時刻！結合幸運大轉盤、幸運夾娃娃機與幸運拉霸機的互動式線上街機抽獎樂園。" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body>
-    <header class="tool-header">
-      <div class="tool-container header-row">
-        <div class="tool-brand">
-          <span class="tool-title">幸運抽獎系統</span>
-        </div>
-        <a href="../../index.html" class="back-hub-link">← 返回教學平台</a>
-      </div>
-    </header>
-
-    <main class="tool-container main-grid">
-      <section class="stage-panel" aria-label="抽獎展示區">
-        <p class="panel-label">課堂隨機點名與互動抽籤</p>
-        <div id="lottery-display" class="lottery-display" aria-live="polite">
-          準備就緒
-        </div>
-        <div class="stage-actions">
-          <button id="draw-btn" type="button" class="btn-primary">開始抽籤</button>
-          <button id="reset-draw-btn" type="button" class="btn-outline">重置紀錄</button>
-        </div>
-        <div class="history-wrap">
-          <h2 class="sub-heading">已抽出紀錄</h2>
-          <p id="history-empty" class="muted-note">尚未抽出任何項目</p>
-          <ol id="history-list" class="history-list"></ol>
-        </div>
-      </section>
-
-      <section class="config-panel" aria-label="名單設定區">
-        <h2 class="sub-heading">抽籤名單（每行一項）</h2>
-        <label for="roster-input" class="sr-only">抽籤名單輸入框</label>
-        <textarea id="roster-input" class="roster-input" rows="10">01 王小明
-02 林怡君
-03 陳冠宇
-04 張雅婷
-05 黃柏翰
-06 吳佩珊
-07 劉家豪
-08 蔡欣穎</textarea>
-        <label class="checkbox-row">
-          <input id="no-repeat-checkbox" type="checkbox" checked />
-          <span>不重複抽取（抽中後暫時移出待抽池）</span>
-        </label>
-        <p id="pool-status" class="pool-status">目前待抽人數：8</p>
-      </section>
-    </main>
-
-    <script type="module" src="./js/lottery.js"></script>
+  <body class="bg-[#100D2B] text-[#F8F7FF] antialiased selection:bg-[#FF4FA3]/30 selection:text-[#FFE66D]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+
