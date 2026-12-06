@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
+  Monitor,
   Pause,
   Play,
   RotateCcw,
+  Smartphone,
   X,
 } from 'lucide-react';
 import { MAX_DIMENSION_MM, MIN_DIMENSION_MM } from '../../data/constants';
@@ -128,6 +130,30 @@ function AnimatedCursor({ className }: { className: string }) {
         stroke="#FFFFFF"
         strokeWidth="1.6"
         strokeLinejoin="round"
+      />
+    </g>
+  );
+}
+
+function AnimatedTouchTap({ className }: { className: string }) {
+  return (
+    <g className={className} pointerEvents="none">
+      <circle
+        cx="0"
+        cy="0"
+        r="14"
+        fill="rgba(37, 99, 235, 0.14)"
+        stroke="#2563EB"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r="5.5"
+        fill="#2563EB"
+        opacity="0.88"
+        stroke="#FFFFFF"
+        strokeWidth="1.5"
       />
     </g>
   );
@@ -274,7 +300,7 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
 
           {/* Right Control Panel */}
           <rect x="324" y="54" width="188" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-          <text x="338" y="76" fontSize="11" fontWeight="700" fill="#0F172A">自訂圖案繪圖室</text>
+          <text x="338" y="75" fontSize="10.2" fontWeight="700" fill="#0F172A">素材工具箱 · 繪圖室</text>
 
           <text x="338" y="100" fontSize="9.5" fill="#64748B">筆刷粗細：1.4 mm</text>
           <rect x="338" y="109" width="160" height="6" rx="3" fill="#E2E8F0" />
@@ -331,7 +357,7 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
 
           {/* Right Typography Panel */}
           <rect x="324" y="54" width="188" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-          <text x="338" y="76" fontSize="11" fontWeight="700" fill="#0F172A">文字工具與排版</text>
+          <text x="338" y="75" fontSize="10.2" fontWeight="700" fill="#0F172A">素材工具箱 · 文字排版</text>
 
           <text x="338" y="96" fontSize="9" fill="#64748B">文字內容</text>
           <rect x="338" y="102" width="160" height="24" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
@@ -429,7 +455,7 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
 
           {/* Right Multi-Select Action Panel */}
           <rect x="324" y="54" width="188" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-          <text x="338" y="76" fontSize="11" fontWeight="700" fill="#0F172A">多選物件操作</text>
+          <text x="338" y="75" fontSize="10.2" fontWeight="700" fill="#0F172A">屬性設定面板 · 多選操作</text>
 
           <rect x="338" y="90" width="160" height="44" rx="7" fill="#F8FAFC" stroke="#E2E8F0" />
           <text x="348" y="108" fontSize="9.5" fontWeight="600" fill="#0F172A">已選取 2 個物件</text>
@@ -521,7 +547,7 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
 
           {/* Right Hole Control Panel */}
           <rect x="324" y="54" width="188" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-          <text x="338" y="76" fontSize="11" fontWeight="700" fill="#0F172A">吊孔設定 (HOLE)</text>
+          <text x="338" y="75" fontSize="10.2" fontWeight="700" fill="#0F172A">屬性設定面板 · 吊孔設定</text>
 
           <rect x="338" y="90" width="76" height="34" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
           <text x="346" y="103" fontSize="8" fill="#64748B">X 座標</text>
@@ -553,7 +579,7 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
         <g>
           {/* Left Symbol Drawer */}
           <rect x="28" y="54" width="144" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-          <text x="40" y="75" fontSize="10.5" fontWeight="700" fill="#0F172A">圖案庫（14 類可商用）</text>
+          <text x="40" y="75" fontSize="9.8" fontWeight="700" fill="#0F172A">素材工具箱 · 圖案庫</text>
           <rect x="40" y="84" width="120" height="22" rx="5" fill="#F1F5F9" />
           <text x="100" y="98" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#1E293B">
             新年 · 對話框 · 可愛動物
@@ -608,7 +634,7 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
 
           {/* Right Dimension & Contour Panel */}
           <rect x="340" y="54" width="172" height="250" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-          <text x="352" y="76" fontSize="10.5" fontWeight="700" fill="#0F172A">尺寸與一鍵外框</text>
+          <text x="352" y="75" fontSize="9.8" fontWeight="700" fill="#0F172A">屬性設定面板 · 尺寸外框</text>
 
           <rect x="352" y="92" width="70" height="28" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
           <text x="360" y="110" fontSize="9.2" fill="#334155">寬 55 mm</text>
@@ -706,10 +732,586 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
   );
 }
 
+function MobileTutorialStageVisual({ stepIndex }: { stepIndex: number }) {
+  return (
+    <svg
+      viewBox="0 0 340 370"
+      className="h-full w-full select-none"
+      role="img"
+      aria-label={`手機版步驟 ${stepIndex + 1} 動畫示範：${TUTORIAL_STEPS[stepIndex].title}`}
+    >
+      <defs>
+        <pattern id="tut-m-dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="8" cy="8" r="0.9" fill="#CBD5E1" />
+        </pattern>
+        <clipPath id="tut-m-screen-clip">
+          <rect x="26" y="54" width="288" height="304" rx="14" />
+        </clipPath>
+      </defs>
+
+      {/* Outer Backdrop */}
+      <rect width="340" height="370" fill="#F8FAFC" />
+      <rect width="340" height="370" fill="url(#tut-m-dot-grid)" />
+
+      {/* Phone Outer Shell */}
+      <rect x="20" y="6" width="300" height="358" rx="22" fill="#0F172A" />
+      <rect x="26" y="12" width="288" height="346" rx="17" fill="#FFFFFF" />
+
+      {/* Phone Top Speaker Pill */}
+      <rect x="145" y="17" width="50" height="4.5" rx="2.25" fill="#CBD5E1" />
+
+      {/* Mobile App TopBar */}
+      <line x1="26" y1="54" x2="314" y2="54" stroke="#E2E8F0" strokeWidth="1" />
+
+      {/* Top-Left Button: 開啟素材工具箱 (Layers Icon) */}
+      <rect
+        x="33"
+        y="30"
+        width="20"
+        height="18"
+        rx="4"
+        fill={stepIndex === 0 || stepIndex === 1 || stepIndex === 4 ? '#DBEAFE' : '#F8FAFC'}
+        stroke={stepIndex === 0 || stepIndex === 1 || stepIndex === 4 ? '#2563EB' : '#CBD5E1'}
+        strokeWidth={stepIndex === 0 || stepIndex === 1 || stepIndex === 4 ? '1.6' : '1'}
+      />
+      <path
+        d="M 43 33.8 L 49 36.8 L 43 39.8 L 37 36.8 Z"
+        fill="none"
+        stroke={stepIndex === 0 || stepIndex === 1 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 37 39.6 L 43 42.6 L 49 39.6"
+        fill="none"
+        stroke={stepIndex === 0 || stepIndex === 1 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 37 42.4 L 43 45.4 L 49 42.4"
+        fill="none"
+        stroke={stepIndex === 0 || stepIndex === 1 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <text x="59" y="42.5" fontSize="9.8" fontWeight="700" fill="#0F172A">
+        雷雕鑰匙圈
+      </text>
+
+      {/* TopBar Right Mobile Actions */}
+      <rect x="210" y="30" width="26" height="18" rx="4" fill="#EFF6FF" stroke="#BFDBFE" />
+      <text x="223" y="42" textAnchor="middle" fontSize="8" fontWeight="600" fill="#1D4ED8">教學</text>
+      <rect x="240" y="30" width="42" height="18" rx="4" fill={stepIndex === 5 ? '#2563EB' : '#0F172A'} />
+      <text x="261" y="42" textAnchor="middle" fontSize="8" fontWeight="600" fill="#FFFFFF">下載SVG</text>
+
+      {/* Top-Right Button: 開啟屬性設定面板 (SlidersHorizontal Icon) */}
+      <rect
+        x="286"
+        y="30"
+        width="20"
+        height="18"
+        rx="4"
+        fill={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#DBEAFE' : '#F8FAFC'}
+        stroke={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#2563EB' : '#CBD5E1'}
+        strokeWidth={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '1.6' : '1'}
+      />
+      <line
+        x1="290"
+        y1="35"
+        x2="302"
+        y2="35"
+        stroke={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="294"
+        cy="35"
+        r="1.35"
+        fill="#FFFFFF"
+        stroke={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.1"
+      />
+      <line
+        x1="290"
+        y1="39"
+        x2="302"
+        y2="39"
+        stroke={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="299"
+        cy="39"
+        r="1.35"
+        fill="#FFFFFF"
+        stroke={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.1"
+      />
+      <line
+        x1="290"
+        y1="43"
+        x2="302"
+        y2="43"
+        stroke={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="293"
+        cy="43"
+        r="1.35"
+        fill="#FFFFFF"
+        stroke={stepIndex === 2 || stepIndex === 3 || stepIndex === 4 ? '#1D4ED8' : '#334155'}
+        strokeWidth="1.1"
+      />
+
+      {/* Clipped Screen Viewport */}
+      <g clipPath="url(#tut-m-screen-clip)">
+        <rect x="26" y="54" width="288" height="304" fill="#F8FAFC" />
+        <rect x="26" y="54" width="288" height="304" fill="url(#tut-m-dot-grid)" />
+
+        {/* STEP 0: Mobile Brush Drawing Studio */}
+        {stepIndex === 0 && (
+          <g>
+            {/* Callout for 開啟素材工具箱 */}
+            <polygon points="43,54 39,59 47,59" fill="#2563EB" />
+            <rect x="32" y="59" width="166" height="19" rx="5" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.1" />
+            <text x="115" y="71.5" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="#1D4ED8">
+              點左上「開啟素材工具箱」→ 繪圖室
+            </text>
+
+            {/* Floating Mobile Brush Toolbar */}
+            <rect x="36" y="83" width="268" height="25" rx="7" fill="#FFFFFF" stroke="#CBD5E1" />
+            <rect x="41" y="86.5" width="46" height="18" rx="4" fill="#0F172A" />
+            <text x="64" y="98.5" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#FFFFFF">畫筆</text>
+            <rect x="92" y="86.5" width="54" height="18" rx="4" fill="#F8FAFC" />
+            <text x="119" y="98.5" textAnchor="middle" fontSize="8.5" fill="#475569">貝茲曲線</text>
+            <rect x="151" y="86.5" width="48" height="18" rx="4" fill="#EFF6FF" stroke="#BFDBFE" />
+            <text x="175" y="98.5" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#1D4ED8">油漆桶</text>
+            <rect x="204" y="86.5" width="46" height="18" rx="4" fill="#F8FAFC" />
+            <text x="227" y="98.5" textAnchor="middle" fontSize="8.5" fill="#475569">橡皮擦</text>
+            <text x="278" y="98.5" textAnchor="middle" fontSize="8" fontWeight="600" fill="#64748B">1.4mm</text>
+
+            {/* Cat Drawing Centered on Mobile Canvas */}
+            <g transform="translate(0, 18)">
+              <BrushCatMotif animated />
+              <g className="tut-commit-box">
+                <rect
+                  x="116"
+                  y="98"
+                  width="108"
+                  height="82"
+                  fill="none"
+                  stroke="#2563EB"
+                  strokeWidth="1.2"
+                  strokeDasharray="3 2"
+                />
+                <rect x="112.5" y="94.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="220.5" y="94.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="112.5" y="176.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="220.5" y="176.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+              </g>
+            </g>
+
+            {/* Success Banner */}
+            <g className="tut-commit-box">
+              <text x="170" y="278" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#047857">
+                ✓ 已將手繪向量圖案加入畫布
+              </text>
+            </g>
+
+            {/* Bottom Mobile Confirm Bar */}
+            <rect x="44" y="295" width="252" height="32" rx="8" fill="#059669" />
+            <text x="170" y="315" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#FFFFFF">
+              完成加入畫布
+            </text>
+          </g>
+        )}
+
+        {/* STEP 1: Add Text via 開啟素材工具箱 Drawer */}
+        {stepIndex === 1 && (
+          <g>
+            {/* Callout for 開啟素材工具箱 */}
+            <polygon points="43,54 39,59 47,59" fill="#2563EB" />
+            <rect x="32" y="59" width="166" height="19" rx="5" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.1" />
+            <text x="115" y="71.5" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="#1D4ED8">
+              點左上「開啟素材工具箱」→ 文字
+            </text>
+
+            {/* Upper Canvas Preview */}
+            <g transform="translate(34, -2) scale(0.8)">
+              <BrushCatMotif />
+              <g className="tut-text-add">
+                <rect
+                  x="108"
+                  y="182"
+                  width="124"
+                  height="38"
+                  fill="none"
+                  stroke="#2563EB"
+                  strokeWidth="1.2"
+                  strokeDasharray="3 2"
+                />
+                <rect x="104.5" y="178.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="228.5" y="178.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="104.5" y="216.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="228.5" y="216.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <LuckyTextMotif animated />
+              </g>
+            </g>
+
+            {/* Bottom Mobile Text Tool Drawer */}
+            <g className="tut-m-drawer-up">
+              <rect x="26" y="196" width="288" height="162" rx="14" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <rect x="150" y="203" width="40" height="3.5" rx="1.75" fill="#CBD5E1" />
+              <text x="40" y="222" fontSize="10" fontWeight="700" fill="#0F172A">素材工具箱 · 文字工具與排版</text>
+
+              {/* Text Input + Style Buttons */}
+              <rect x="40" y="232" width="156" height="24" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
+              <text x="50" y="248" fontSize="10" fontWeight="700" fill="#0F172A">LUCKY</text>
+
+              <rect x="204" y="232" width="48" height="24" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
+              <rect x="204" y="232" width="48" height="24" rx="5" fill="#0F172A" className="tut-bold-btn-active" />
+              <text x="228" y="247" textAnchor="middle" fontSize="9" fontWeight="700" fill="#475569">粗體 B</text>
+              <text x="228" y="247" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FFFFFF" className="tut-bold-btn-active">粗體 B</text>
+
+              <rect x="256" y="232" width="44" height="24" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
+              <text x="278" y="247" textAnchor="middle" fontSize="9" fill="#334155">置中</text>
+
+              {/* Letter Spacing Slider */}
+              <text x="40" y="279" fontSize="9" fill="#64748B">字距微調</text>
+              <rect x="92" y="274" width="208" height="6" rx="3" fill="#E2E8F0" />
+              <rect x="92" y="274" width="70" height="6" rx="3" fill="#2563EB" />
+              <circle cx="122" cy="277" r="6" fill="#0F172A" className="tut-m-slider-thumb" />
+
+              {/* Primary Add Text CTA */}
+              <rect x="40" y="302" width="260" height="30" rx="7" fill="#0F172A" />
+              <text x="170" y="321" textAnchor="middle" fontSize="10" fontWeight="600" fill="#FFFFFF">
+                加入文字到畫布
+              </text>
+            </g>
+          </g>
+        )}
+
+        {/* STEP 2: Touch Multi-Select + One-Click Smooth Contour */}
+        {stepIndex === 2 && (
+          <g>
+            {/* Hint Callout for 開啟屬性設定面板 */}
+            <polygon points="296,54 292,59 300,59" fill="#2563EB" />
+            <rect x="132" y="59" width="176" height="19" rx="5" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.1" />
+            <text x="220" y="71.5" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#1D4ED8">
+              也可點右上「開啟屬性設定面板」操作
+            </text>
+
+            <g transform="translate(17, 6) scale(0.9)">
+              {/* Generated Red Smooth Contour */}
+              <path
+                d={CONTOUR_TOP_HOLE_PATH}
+                fill="#FFFFFF"
+                stroke="#DC2626"
+                strokeWidth="2.6"
+                strokeLinejoin="round"
+                className="tut-contour-draw-a"
+              />
+              {/* Generated Top Keyring Hole */}
+              <g className="tut-hole-appear-a">
+                <circle cx="170" cy="88" r="6.5" fill="#F8FAFC" stroke="#2563EB" strokeWidth="2.4" />
+                <text x="184" y="91" fontSize="8.8" fontWeight="700" fill="#2563EB">3mm 吊孔</text>
+              </g>
+              <BrushCatMotif />
+              <LuckyTextMotif />
+              <rect
+                x="98"
+                y="94"
+                width="144"
+                height="134"
+                rx="4"
+                fill="rgba(37, 99, 235, 0.08)"
+                stroke="#2563EB"
+                strokeWidth="1.4"
+                strokeDasharray="4 3"
+                className="tut-marquee-box"
+              />
+              <g className="tut-multi-select-box">
+                <rect
+                  x="102"
+                  y="98"
+                  width="136"
+                  height="124"
+                  fill="none"
+                  stroke="#2563EB"
+                  strokeWidth="1.3"
+                  strokeDasharray="3 2"
+                />
+                <rect x="98.5" y="94.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="234.5" y="94.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="98.5" y="218.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+                <rect x="234.5" y="218.5" width="7" height="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.4" />
+              </g>
+            </g>
+
+            {/* Mobile Floating Multi-Select Action Bar */}
+            <rect x="38" y="270" width="264" height="72" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="50" y="289" fontSize="9.2" fontWeight="600" fill="#0F172A">
+              已選取 2 個物件（手繪貓咪＋LUCKY）
+            </text>
+            <rect x="48" y="300" width="244" height="30" rx="7" fill="#0F172A" />
+            <rect x="48" y="300" width="244" height="30" rx="7" fill="#2563EB" className="tut-btn-pulse-step3" />
+            <text x="170" y="319" textAnchor="middle" fontSize="10" fontWeight="600" fill="#FFFFFF">
+              一鍵產生圓滑外框
+            </text>
+          </g>
+        )}
+
+        {/* STEP 3: Drag Keyring Hole & Open 開啟屬性設定面板 Sheet */}
+        {stepIndex === 3 && (
+          <g>
+            {/* Callout for 開啟屬性設定面板 */}
+            <g className="tut-m-prop-callout">
+              <polygon points="296,54 292,59 300,59" fill="#2563EB" />
+              <rect x="138" y="59" width="170" height="19" rx="5" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.1" />
+              <text x="223" y="71.5" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="#1D4ED8">
+                點右上「開啟屬性設定面板」→ 吊孔
+              </text>
+            </g>
+
+            <g transform="translate(17, 10) scale(0.9)">
+              <path
+                d={CONTOUR_TOP_HOLE_PATH}
+                fill="#FFFFFF"
+                stroke="#DC2626"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+                className="tut-old-contour-fade"
+              />
+              <path
+                d={CONTOUR_TOP_HOLE_PATH}
+                fill="none"
+                stroke="#DC2626"
+                strokeWidth="1.4"
+                strokeDasharray="4 3"
+                className="tut-old-contour-dashed"
+              />
+              <path
+                d={CONTOUR_LEFT_HOLE_PATH}
+                fill="#FFFFFF"
+                stroke="#DC2626"
+                strokeWidth="2.6"
+                strokeLinejoin="round"
+                className="tut-new-contour-draw-b"
+              />
+              <BrushCatMotif />
+              <LuckyTextMotif />
+              <g className="tut-hole-relocate">
+                <circle cx="170" cy="88" r="14" fill="rgba(37, 99, 235, 0.08)" stroke="#93C5FD" strokeWidth="1.2" strokeDasharray="3 2" />
+                <circle cx="170" cy="88" r="6.5" fill="#F8FAFC" stroke="#2563EB" strokeWidth="2.5" />
+                <line x1="160" y1="88" x2="180" y2="88" stroke="#2563EB" strokeWidth="1" />
+                <line x1="170" y1="78" x2="170" y2="98" stroke="#2563EB" strokeWidth="1" />
+              </g>
+            </g>
+
+            {/* Bottom Mobile Properties Sheet (開啟屬性設定面板) */}
+            <g className="tut-m-prop-sheet-up">
+              <rect x="26" y="232" width="288" height="126" rx="14" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <rect x="150" y="239" width="40" height="3.5" rx="1.75" fill="#CBD5E1" />
+              <text x="40" y="256" fontSize="9.8" fontWeight="700" fill="#0F172A">屬性設定面板 · 吊孔設定 (HOLE)</text>
+
+              <rect x="40" y="264" width="82" height="22" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
+              <text x="81" y="278" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#334155">X 16.5 mm</text>
+              <rect x="129" y="264" width="82" height="22" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
+              <text x="170" y="278" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#334155">Y 14.0 mm</text>
+              <rect x="218" y="264" width="82" height="22" rx="5" fill="#F8FAFC" stroke="#CBD5E1" />
+              <text x="259" y="278" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#334155">直徑 3.0 mm</text>
+
+              <rect x="40" y="294" width="260" height="30" rx="7" fill="#2563EB" />
+              <text x="170" y="313" textAnchor="middle" fontSize="10" fontWeight="600" fill="#FFFFFF">
+                依目前吊孔重繪圖文外框
+              </text>
+
+              <g className="tut-hole-warn-banner">
+                <text x="170" y="343" textAnchor="middle" fontSize="8.8" fontWeight="600" fill="#B45309">
+                  先拖曳吊孔至左上角，再開啟屬性面板重繪
+                </text>
+              </g>
+              <g className="tut-hole-done-banner">
+                <text x="170" y="343" textAnchor="middle" fontSize="8.8" fontWeight="600" fill="#047857">
+                  ✓ 已依新吊孔重繪安全保護外框（邊距 ≥ 1.5 mm）
+                </text>
+              </g>
+            </g>
+          </g>
+        )}
+
+        {/* STEP 4: Highlight Both 開啟素材工具箱 (Left) & 開啟屬性設定面板 (Right) */}
+        {stepIndex === 4 && (
+          <g>
+            {/* Dual Button Callouts */}
+            <polygon points="43,54 39,59 47,59" fill="#2563EB" />
+            <rect x="32" y="59" width="132" height="19" rx="5" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.1" />
+            <text x="98" y="71.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1D4ED8">
+              「開啟素材工具箱」圖案庫
+            </text>
+
+            <polygon points="296,54 292,59 300,59" fill="#2563EB" />
+            <rect x="174" y="59" width="134" height="19" rx="5" fill="#EFF6FF" stroke="#2563EB" strokeWidth="1.1" />
+            <text x="241" y="71.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1D4ED8">
+              「開啟屬性設定面板」調尺寸
+            </text>
+
+            {/* Right Canvas Preview Behind Drawer */}
+            <g transform="translate(4, -14)">
+              <g className="tut-upload-preview">
+                <path
+                  d="M 256 122 C 266 122, 272 132, 276 144 C 288 144, 298 152, 296 164 C 294 176, 286 184, 288 196 C 290 210, 278 220, 266 214 C 258 210, 254 210, 246 214 C 234 220, 222 210, 224 196 C 226 184, 218 176, 216 164 C 214 152, 224 144, 236 144 C 240 132, 246 122, 256 122 Z"
+                  fill="#FFFFFF"
+                  stroke="#DC2626"
+                  strokeWidth="2.4"
+                  className="tut-upload-contour"
+                />
+                <circle cx="256" cy="136" r="5.5" fill="#F8FAFC" stroke="#2563EB" strokeWidth="2" />
+                <path
+                  d="M 256 154 L 263 168 L 278 170 L 267 180 L 270 195 L 256 188 L 242 195 L 245 180 L 234 170 L 249 168 Z"
+                  fill="#0F172A"
+                />
+              </g>
+            </g>
+
+            {/* Dimension Badge on Canvas */}
+            <rect x="210" y="236" width="96" height="44" rx="7" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="258" y="254" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0F172A">寬 55 × 高 60</text>
+            <text x="258" y="270" textAnchor="middle" fontSize="8" fill="#64748B">上限 100×100 mm</text>
+
+            {/* Left Mobile Asset Drawer (開啟素材工具箱) */}
+            <rect x="26" y="82" width="174" height="276" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            <text x="38" y="102" fontSize="9.8" fontWeight="700" fill="#0F172A">素材工具箱（14 類可商用）</text>
+            <rect x="38" y="110" width="150" height="20" rx="5" fill="#F1F5F9" />
+            <text x="113" y="123" textAnchor="middle" fontSize="8.2" fontWeight="600" fill="#1E293B">
+              新年 · 對話框 · 可愛動物
+            </text>
+
+            <rect x="38" y="138" width="70" height="54" rx="7" fill="#FFFFFF" stroke="#E2E8F0" />
+            <circle cx="73" cy="158" r="8.5" fill="none" stroke="#0F172A" strokeWidth="1.6" />
+            <path d="M 68 150 L 66 144 L 72 149 M 78 150 L 80 144 L 74 149" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+            <text x="73" y="184" textAnchor="middle" fontSize="8.3" fill="#475569">可愛動物</text>
+
+            <rect x="118" y="138" width="70" height="54" rx="7" fill="#FFFFFF" stroke="#E2E8F0" />
+            <path d="M 141 151 H 165 V 166 H 155 L 149 171 V 166 H 141 Z" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+            <text x="153" y="184" textAnchor="middle" fontSize="8.3" fill="#475569">對話框</text>
+
+            <rect x="38" y="200" width="70" height="54" rx="7" fill="#FFFFFF" stroke="#E2E8F0" />
+            <rect x="64" y="211" width="18" height="21" rx="3" fill="none" stroke="#0F172A" strokeWidth="1.5" />
+            <circle cx="73" cy="222" r="3" fill="none" stroke="#0F172A" strokeWidth="1.4" />
+            <text x="73" y="247" textAnchor="middle" fontSize="8.3" fill="#475569">新年節慶</text>
+
+            <rect x="118" y="200" width="70" height="54" rx="7" fill="#EFF6FF" stroke="#3B82F6" />
+            <path d="M 153 211 L 158 220 L 169 221 L 161 228 L 163 237 L 153 232 L 143 237 L 145 228 L 137 221 L 148 220 Z" fill="none" stroke="#1D4ED8" strokeWidth="1.5" />
+            <text x="153" y="248" textAnchor="middle" fontSize="8.2" fontWeight="600" fill="#1E3A8A">上傳圖片</text>
+
+            {/* Ghost Flying Upload Card */}
+            <g className="tut-m-upload-card-pulse" pointerEvents="none">
+              <rect x="118" y="200" width="70" height="54" rx="7" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.6" />
+              <path d="M 153 211 L 158 220 L 169 221 L 161 228 L 163 237 L 153 232 L 143 237 L 145 228 L 137 221 L 148 220 Z" fill="none" stroke="#0F172A" strokeWidth="1.6" />
+            </g>
+
+            <text x="113" y="280" textAnchor="middle" fontSize="8.3" fill="#64748B">每類 20 款 · 共 280 圖案</text>
+            <text x="113" y="298" textAnchor="middle" fontSize="8.3" fill="#64748B">支援 SVG / PNG 轉外框</text>
+          </g>
+        )}
+
+        {/* STEP 5: Exploded 3 SVG Layers + Mobile Export Sheet */}
+        {stepIndex === 5 && (
+          <g>
+            {/* Upper Canvas Exploded 3 SVG Layers */}
+            <g transform="translate(26, -6) scale(0.84)">
+              <g className="tut-layer-cut">
+                <path
+                  d={CONTOUR_LEFT_HOLE_PATH}
+                  fill="rgba(220,38,38,0.05)"
+                  stroke="#DC2626"
+                  strokeWidth="2.4"
+                  strokeLinejoin="round"
+                />
+                <text x="170" y="246" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#DC2626">
+                  CUT 外框切割
+                </text>
+              </g>
+              <g className="tut-layer-hole">
+                <path
+                  d={CONTOUR_LEFT_HOLE_PATH}
+                  fill="none"
+                  stroke="#CBD5E1"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <circle cx="106" cy="116" r="6.5" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
+                <text x="86" y="88" fontSize="9.5" fontWeight="700" fill="#2563EB">
+                  HOLE 吊孔
+                </text>
+              </g>
+              <g className="tut-layer-engrave">
+                <path
+                  d={CONTOUR_LEFT_HOLE_PATH}
+                  fill="rgba(15,23,42,0.025)"
+                  stroke="#94A3B8"
+                  strokeWidth="1"
+                  strokeDasharray="3 3"
+                />
+                <BrushCatMotif />
+                <LuckyTextMotif />
+                <text x="186" y="86" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0F172A">
+                  ENGRAVE 雕刻
+                </text>
+              </g>
+            </g>
+
+            {/* Bottom Mobile Export Sheet */}
+            <rect x="26" y="224" width="288" height="134" rx="14" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            <rect x="150" y="231" width="40" height="3.5" rx="1.75" fill="#CBD5E1" />
+            <text x="40" y="248" fontSize="10" fontWeight="700" fill="#0F172A">匯出雷射加工 SVG</text>
+            <text x="300" y="248" textAnchor="end" fontSize="8.8" fontWeight="600" fill="#64748B">1:1 mm · 文字轉Path</text>
+
+            <text x="40" y="264" fontSize="8.5" fill="#475569">
+              圖層：CUT（紅）· HOLE（藍）· ENGRAVE（黑）
+            </text>
+
+            <rect x="40" y="274" width="260" height="30" rx="7" fill="#0F172A" />
+            <text x="170" y="293" textAnchor="middle" fontSize="10" fontWeight="600" fill="#FFFFFF">
+              確認下載 SVG
+            </text>
+
+            <g className="tut-download-card">
+              <rect x="40" y="312" width="260" height="34" rx="8" fill="#ECFDF5" stroke="#6EE7B7" />
+              <text x="52" y="328" fontSize="9" fontWeight="700" fill="#065F46">✓ 匯出成功</text>
+              <text x="288" y="328" textAnchor="end" fontSize="8.8" fontFamily="monospace" fill="#047857">
+                lucky-cat-keychain.svg
+              </text>
+            </g>
+          </g>
+        )}
+      </g>
+
+      {/* Touch Tap Overlay (unclipped across TopBar & canvas) */}
+      {stepIndex === 0 && <AnimatedTouchTap className="tut-m-touch-step1" />}
+      {stepIndex === 1 && <AnimatedTouchTap className="tut-m-touch-step2" />}
+      {stepIndex === 2 && <AnimatedTouchTap className="tut-m-touch-step3" />}
+      {stepIndex === 3 && <AnimatedTouchTap className="tut-m-touch-step4" />}
+      {stepIndex === 4 && <AnimatedTouchTap className="tut-m-touch-step5" />}
+      {stepIndex === 5 && <AnimatedTouchTap className="tut-m-touch-step6" />}
+    </svg>
+  );
+}
+
 export const GuideModal: React.FC<GuideModalProps> = ({ open, onClose }) => {
   const [activeStep, setActiveStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [replayTick, setReplayTick] = useState(0);
+  const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
 
   // Reset to step 1 and auto-play whenever opened
   useEffect(() => {
@@ -717,6 +1319,9 @@ export const GuideModal: React.FC<GuideModalProps> = ({ open, onClose }) => {
       setActiveStep(0);
       setIsPlaying(true);
       setReplayTick((t) => t + 1);
+      if (typeof window !== 'undefined') {
+        setDeviceMode(window.innerWidth < 768 ? 'mobile' : 'desktop');
+      }
     }
   }, [open]);
 
@@ -765,23 +1370,61 @@ export const GuideModal: React.FC<GuideModalProps> = ({ open, onClose }) => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5 sm:py-4">
+          <div className="min-w-0 flex-1">
             <h2 id="guide-modal-title" className="text-base font-bold text-slate-900 sm:text-lg">
               網站使用教學
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              範例動畫示範 · 從筆刷手繪＋文字排版、一鍵產生圓滑外框、更改吊孔位置到匯出雷射 SVG
-            </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-            aria-label="關閉網站使用教學"
-          >
-            <X className="h-5 w-5" />
-          </button>
+
+          <div className="flex items-center gap-2">
+            {/* Desktop / Mobile Animation Toggle */}
+            <div
+              role="group"
+              aria-label="切換教學裝置示範"
+              className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setDeviceMode('desktop');
+                  setReplayTick((t) => t + 1);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  deviceMode === 'desktop'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Monitor className="h-3.5 w-3.5" />
+                <span>電腦版示範</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeviceMode('mobile');
+                  setReplayTick((t) => t + 1);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  deviceMode === 'mobile'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>手機版示範</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+              aria-label="關閉網站使用教學"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Step Navigation Tabs */}
@@ -815,14 +1458,25 @@ export const GuideModal: React.FC<GuideModalProps> = ({ open, onClose }) => {
         <div className="grid flex-1 gap-0 overflow-y-auto lg:grid-cols-12">
           {/* Left Zone: Animated Interactive Stage */}
           <div className="flex flex-col justify-between border-b border-slate-200 bg-slate-50/70 p-4 lg:col-span-7 lg:border-b-0 lg:border-r sm:p-5">
-            <div
-              key={`${activeStep}-${replayTick}`}
-              className={`aspect-[540/330] w-full overflow-hidden rounded-xl border border-slate-200 bg-white ${
-                isPlaying ? '' : 'tut-paused'
-              }`}
-            >
-              <TutorialStageVisual stepIndex={activeStep} />
-            </div>
+            {deviceMode === 'desktop' ? (
+              <div
+                key={`desktop-${activeStep}-${replayTick}`}
+                className={`aspect-[540/330] w-full overflow-hidden rounded-xl border border-slate-200 bg-white ${
+                  isPlaying ? '' : 'tut-paused'
+                }`}
+              >
+                <TutorialStageVisual stepIndex={activeStep} />
+              </div>
+            ) : (
+              <div
+                key={`mobile-${activeStep}-${replayTick}`}
+                className={`mx-auto aspect-[340/370] w-full max-w-[320px] overflow-hidden rounded-xl border border-slate-200 bg-white ${
+                  isPlaying ? '' : 'tut-paused'
+                }`}
+              >
+                <MobileTutorialStageVisual stepIndex={activeStep} />
+              </div>
+            )}
 
             {/* Animation Playback Bar */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -897,23 +1551,55 @@ export const GuideModal: React.FC<GuideModalProps> = ({ open, onClose }) => {
               </div>
             </div>
 
-            {/* Compact Shortcut Reference */}
+            {/* Compact Shortcut / Mobile Gesture Reference */}
             <div className="mt-5 border-t border-slate-200 pt-3">
-              <div className="text-xs font-semibold text-slate-800">常用快捷鍵</div>
-              <div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
-                <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
-                  <span className="font-mono-tabular font-semibold text-slate-800">Ctrl+Z / Y</span> · 復原重做
-                </div>
-                <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
-                  <span className="font-mono-tabular font-semibold text-slate-800">Ctrl+D</span> · 複製物件
-                </div>
-                <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
-                  <span className="font-mono-tabular font-semibold text-slate-800">方向鍵</span> · 微調 0.5mm
-                </div>
-                <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
-                  <span className="font-mono-tabular font-semibold text-slate-800">Delete</span> · 刪除選取
-                </div>
-              </div>
+              {deviceMode === 'desktop' ? (
+                <>
+                  <div className="text-xs font-semibold text-slate-800">電腦版面板用法與常用快捷鍵</div>
+                  <div className="mt-2 space-y-1.5 text-[11px] text-slate-600">
+                    <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
+                      <span className="font-semibold text-blue-900">左側「素材工具箱」面板</span> · 選擇外框造型、開啟繪圖室手繪、瀏覽 14 類圖案庫（或上傳圖片）與新增文字
+                    </div>
+                    <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
+                      <span className="font-semibold text-blue-900">右側「屬性設定面板」</span> · 設定成品尺寸（10～100 mm）、調整文字大小／行距／字距、設定吊孔與圖層順序
+                    </div>
+                  </div>
+                  <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                    <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-mono-tabular font-semibold text-slate-800">Ctrl+Z / Y</span> · 復原重做
+                    </div>
+                    <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-mono-tabular font-semibold text-slate-800">Ctrl+D</span> · 複製物件
+                    </div>
+                    <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-mono-tabular font-semibold text-slate-800">方向鍵</span> · 微調 0.5mm
+                    </div>
+                    <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-mono-tabular font-semibold text-slate-800">Delete</span> · 刪除選取
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-xs font-semibold text-slate-800">手機版按鈕與操作重點</div>
+                  <div className="mt-2 space-y-1.5 text-[11px] text-slate-600">
+                    <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
+                      <span className="font-semibold text-blue-900">左上「開啟素材工具箱」按鈕</span> · 開啟外框造型、14 類圖案庫、自訂圖案繪圖室與文字新增功能
+                    </div>
+                    <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
+                      <span className="font-semibold text-blue-900">右上「開啟屬性設定面板」按鈕</span> · 調整成品尺寸、文字大小／行距／字距、吊孔座標與圖層順序
+                    </div>
+                  </div>
+                  <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                    <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-semibold text-slate-800">單指拖曳</span> · 移動物件／框選
+                    </div>
+                    <div className="rounded-md bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-semibold text-slate-800">數字－／＋</span> · 觸控精準微調
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

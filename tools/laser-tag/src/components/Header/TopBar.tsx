@@ -184,7 +184,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 className="fixed inset-0 z-40"
                 onClick={() => setConfirmResetOpen(false)}
               />
-              <div className="absolute right-0 top-11 z-50 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+              <div className="fixed right-3 top-[60px] z-50 w-60 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg sm:absolute sm:right-0 sm:top-11 sm:w-56">
                 <p className="px-2 py-1 text-xs font-medium text-slate-500">
                   選擇重設方式
                 </p>
@@ -194,7 +194,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     onResetBlank();
                     setConfirmResetOpen(false);
                   }}
-                  className="mt-1 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-100"
+                  className="mt-1 flex w-full items-center justify-between rounded-lg px-2.5 py-2.5 text-left text-xs font-medium text-slate-800 hover:bg-slate-100 sm:py-2"
                 >
                   <span>清空畫布物件（空白開始）</span>
                 </button>
@@ -204,7 +204,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     onResetSample();
                     setConfirmResetOpen(false);
                   }}
-                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-800 hover:bg-slate-100"
+                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-2.5 text-left text-xs font-medium text-slate-800 hover:bg-slate-100 sm:py-2"
                 >
                   <span>還原預設範例設計</span>
                 </button>

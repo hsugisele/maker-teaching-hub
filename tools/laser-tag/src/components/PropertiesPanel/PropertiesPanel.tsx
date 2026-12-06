@@ -9,7 +9,9 @@ import {
   Crosshair,
   Link2,
   Link2Off,
+  Minus,
   PenTool,
+  Plus,
   Spline,
   Trash2,
   X,
@@ -332,50 +334,45 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
 
             {/* Position & Rotation */}
             <div className="mt-3 grid grid-cols-3 gap-2">
-              <label className="block text-[11px] text-slate-600">
+              <div className="block text-[11px] text-slate-600">
                 <span>X (mm)</span>
-                <input
-                  type="number"
-                  step="0.5"
+                <DraftNumberInput
+                  resetKey={selectedObj.id}
                   value={selectedObj.x}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    if (Number.isFinite(v)) onUpdateObject(selectedObj.id, { x: v });
-                  }}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+                  precision={2}
+                  allowNegative
+                  onChange={(v) => onUpdateObject(selectedObj.id, { x: v })}
+                  ariaLabel="物件 X 座標 (mm)"
                 />
-              </label>
-              <label className="block text-[11px] text-slate-600">
+              </div>
+              <div className="block text-[11px] text-slate-600">
                 <span>Y (mm)</span>
-                <input
-                  type="number"
-                  step="0.5"
+                <DraftNumberInput
+                  resetKey={selectedObj.id}
                   value={selectedObj.y}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    if (Number.isFinite(v)) onUpdateObject(selectedObj.id, { y: v });
-                  }}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+                  precision={2}
+                  allowNegative
+                  onChange={(v) => onUpdateObject(selectedObj.id, { y: v })}
+                  ariaLabel="物件 Y 座標 (mm)"
                 />
-              </label>
-              <label className="block text-[11px] text-slate-600">
+              </div>
+              <div className="block text-[11px] text-slate-600">
                 <span>角度 (°)</span>
-                <input
-                  type="number"
-                  step="5"
+                <DraftNumberInput
+                  resetKey={selectedObj.id}
                   value={selectedObj.rotation}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    if (Number.isFinite(v)) onUpdateObject(selectedObj.id, { rotation: v });
-                  }}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+                  precision={1}
+                  allowNegative
+                  onChange={(v) => onUpdateObject(selectedObj.id, { rotation: v })}
+                  ariaLabel="旋轉角度"
                 />
-              </label>
+              </div>
             </div>
 
             {/* Symbol-specific controls */}
             {selectedObj.type === 'symbol' && (
               <SymbolInspector
+                key={selectedObj.id}
                 obj={selectedObj}
                 keepAspect={keepAspect}
                 onToggleAspect={() => setKeepAspect((v) => !v)}
@@ -389,6 +386,7 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             {/* Text-specific controls */}
             {selectedObj.type === 'text' && (
               <TextInspector
+                key={selectedObj.id}
                 obj={selectedObj}
                 fonts={fonts}
                 onChange={(patch) => onUpdateObject(selectedObj.id, patch)}
@@ -499,32 +497,28 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                     className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
                   />
                 </label>
-                <label className="block text-[11px] text-slate-600">
+                <div className="block text-[11px] text-slate-600">
                   <span>X (mm)</span>
-                  <input
-                    type="number"
-                    step="0.5"
+                  <DraftNumberInput
                     value={project.hole.x}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      if (Number.isFinite(v)) onUpdateHole({ x: v });
-                    }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+                    min={0}
+                    max={project.width}
+                    precision={2}
+                    onChange={(v) => onUpdateHole({ x: v })}
+                    ariaLabel="吊孔 X 座標 (mm)"
                   />
-                </label>
-                <label className="block text-[11px] text-slate-600">
+                </div>
+                <div className="block text-[11px] text-slate-600">
                   <span>Y (mm)</span>
-                  <input
-                    type="number"
-                    step="0.5"
+                  <DraftNumberInput
                     value={project.hole.y}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      if (Number.isFinite(v)) onUpdateHole({ y: v });
-                    }}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+                    min={0}
+                    max={project.height}
+                    precision={2}
+                    onChange={(v) => onUpdateHole({ y: v })}
+                    ariaLabel="吊孔 Y 座標 (mm)"
                   />
-                </label>
+                </div>
               </div>
               {holeDiaError && (
                 <p className="text-[11px] text-red-600">{holeDiaError}</p>
@@ -783,21 +777,18 @@ function SymbolInspector({
   return (
     <div className="mt-3 space-y-3 border-t border-slate-100 pt-3">
       <div className="flex items-end gap-2">
-        <label className="flex-1 text-[11px] text-slate-600">
+        <div className="flex-1 text-[11px] text-slate-600">
           <span>寬度 (mm)</span>
-          <input
-            type="number"
-            step="0.5"
+          <DraftNumberInput
+            resetKey={obj.id}
+            value={obj.width}
             min={MIN_OBJECT_SIZE_MM}
             max={78}
-            value={obj.width}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v)) handleWidthChange(v);
-            }}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+            precision={2}
+            onChange={handleWidthChange}
+            ariaLabel="圖案寬度 (mm)"
           />
-        </label>
+        </div>
         <button
           type="button"
           onClick={onToggleAspect}
@@ -810,21 +801,18 @@ function SymbolInspector({
         >
           {keepAspect ? <Link2 className="h-3.5 w-3.5" /> : <Link2Off className="h-3.5 w-3.5" />}
         </button>
-        <label className="flex-1 text-[11px] text-slate-600">
+        <div className="flex-1 text-[11px] text-slate-600">
           <span>高度 (mm)</span>
-          <input
-            type="number"
-            step="0.5"
+          <DraftNumberInput
+            resetKey={obj.id}
+            value={obj.height}
             min={MIN_OBJECT_SIZE_MM}
             max={78}
-            value={obj.height}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v)) handleHeightChange(v);
-            }}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+            precision={2}
+            onChange={handleHeightChange}
+            ariaLabel="圖案高度 (mm)"
           />
-        </label>
+        </div>
       </div>
 
       {obj.shape !== 'custom-svg' && symDef.canFill && (
@@ -921,25 +909,19 @@ function TextInspector({
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <label className="block text-[11px] text-slate-600">
+        <div className="block text-[11px] text-slate-600">
           <span>字體大小 (mm)</span>
-          <input
-            type="number"
-            step="0.5"
+          <NumericStepperInput
+            resetKey={obj.id}
+            value={obj.fontSize}
             min={MIN_FONT_SIZE_MM}
             max={MAX_FONT_SIZE_MM}
-            value={obj.fontSize}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v)) {
-                onChange({
-                  fontSize: Math.min(MAX_FONT_SIZE_MM, Math.max(MIN_FONT_SIZE_MM, v)),
-                });
-              }
-            }}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+            step={0.5}
+            precision={1}
+            label="字體大小"
+            onChange={(v) => onChange({ fontSize: v })}
           />
-        </label>
+        </div>
 
         <div>
           <span className="block text-[11px] text-slate-600">樣式與對齊</span>
@@ -947,7 +929,7 @@ function TextInspector({
             <button
               type="button"
               onClick={() => onChange({ bold: !obj.bold })}
-              className={`h-8 flex-1 rounded-md border text-xs font-bold ${
+              className={`h-9 lg:h-8 flex-1 rounded-md border text-xs font-bold ${
                 obj.bold
                   ? 'border-slate-900 bg-slate-900 text-white'
                   : 'border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -959,7 +941,7 @@ function TextInspector({
             <button
               type="button"
               onClick={() => onChange({ italic: !obj.italic })}
-              className={`h-8 flex-1 rounded-md border text-xs italic font-serif ${
+              className={`h-9 lg:h-8 flex-1 rounded-md border text-xs italic font-serif ${
                 obj.italic
                   ? 'border-slate-900 bg-slate-900 text-white'
                   : 'border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -974,40 +956,33 @@ function TextInspector({
 
       {/* Line Height & Letter Spacing */}
       <div className="grid grid-cols-2 gap-2">
-        <label className="block text-[11px] text-slate-600">
+        <div className="block text-[11px] text-slate-600">
           <span>行距 (倍數)</span>
-          <input
-            type="number"
-            step="0.05"
+          <NumericStepperInput
+            resetKey={obj.id}
+            value={obj.lineHeight ?? 1.25}
             min={0.7}
             max={3.0}
-            value={obj.lineHeight ?? 1.25}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v)) {
-                onChange({ lineHeight: Math.min(3.0, Math.max(0.7, Number(v.toFixed(2)))) });
-              }
-            }}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+            step={0.05}
+            precision={2}
+            label="行距"
+            onChange={(v) => onChange({ lineHeight: v })}
           />
-        </label>
-        <label className="block text-[11px] text-slate-600">
+        </div>
+        <div className="block text-[11px] text-slate-600">
           <span>字元間距 (mm)</span>
-          <input
-            type="number"
-            step="0.1"
+          <NumericStepperInput
+            resetKey={obj.id}
+            value={obj.letterSpacing ?? 0}
             min={-2}
             max={15}
-            value={obj.letterSpacing ?? 0}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v)) {
-                onChange({ letterSpacing: Math.min(15, Math.max(-2, Number(v.toFixed(2)))) });
-              }
-            }}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+            step={0.1}
+            precision={2}
+            allowNegative
+            label="字元間距"
+            onChange={(v) => onChange({ letterSpacing: v })}
           />
-        </label>
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-2">
@@ -1092,3 +1067,243 @@ function TextInspector({
     </div>
   );
 }
+
+function normalizeNumericDraft(raw: string): string {
+  return raw
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/[．。]/g, '.')
+    .replace(/[－﹣—−]/g, '-');
+}
+
+function formatCleanNumber(val: number, precision: number): string {
+  if (!Number.isFinite(val)) return '0';
+  return String(Number(val.toFixed(precision)));
+}
+
+function clampAndRound(
+  val: number,
+  min: number | undefined,
+  max: number | undefined,
+  precision: number
+): number {
+  let next = val;
+  if (min !== undefined) next = Math.max(min, next);
+  if (max !== undefined) next = Math.min(max, next);
+  return Number(next.toFixed(precision));
+}
+
+function isIntermediateDraft(text: string): boolean {
+  return text === '' || text === '-' || text === '.' || text === '-.';
+}
+
+function NumericStepperInput({
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  precision = 2,
+  allowNegative = false,
+  label,
+  resetKey,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  min?: number;
+  max?: number;
+  step: number;
+  precision?: number;
+  allowNegative?: boolean;
+  label: string;
+  resetKey?: string;
+}) {
+  const [draft, setDraft] = useState(() => formatCleanNumber(value, precision));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(formatCleanNumber(value, precision));
+    }
+  }, [value, focused, precision]);
+
+  useEffect(() => {
+    setFocused(false);
+    setDraft(formatCleanNumber(value, precision));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetKey]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const normalized = normalizeNumericDraft(e.target.value);
+    const pattern = allowNegative ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
+    if (!pattern.test(normalized)) return;
+
+    setDraft(normalized);
+    if (isIntermediateDraft(normalized)) return;
+
+    const parsed = Number(normalized);
+    if (!Number.isFinite(parsed)) return;
+    if ((min === undefined || parsed >= min) && (max === undefined || parsed <= max)) {
+      onChange(Number(parsed.toFixed(precision)));
+    }
+  };
+
+  const commitDraft = () => {
+    setFocused(false);
+    const trimmed = draft.trim();
+    if (isIntermediateDraft(trimmed)) {
+      setDraft(formatCleanNumber(value, precision));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setDraft(formatCleanNumber(value, precision));
+      return;
+    }
+    const next = clampAndRound(parsed, min, max, precision);
+    onChange(next);
+    setDraft(formatCleanNumber(next, precision));
+  };
+
+  const stepBy = (dir: -1 | 1) => {
+    const trimmed = draft.trim();
+    const parsed = !isIntermediateDraft(trimmed) ? Number(trimmed) : NaN;
+    const base = Number.isFinite(parsed) ? parsed : value;
+    const next = clampAndRound(base + dir * step, min, max, precision);
+    onChange(next);
+    setDraft(formatCleanNumber(next, precision));
+  };
+
+  return (
+    <div className="mt-1 flex h-9 lg:h-8 items-stretch overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-blue-500">
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => stepBy(-1)}
+        disabled={min !== undefined && value <= min}
+        title={`減少${label}`}
+        aria-label={`減少${label}`}
+        className="flex w-7 shrink-0 touch-manipulation items-center justify-center border-r border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-35"
+      >
+        <Minus className="h-3 w-3" />
+      </button>
+      <input
+        type="text"
+        inputMode={allowNegative ? 'text' : 'decimal'}
+        aria-label={label}
+        value={draft}
+        onFocus={() => setFocused(true)}
+        onChange={handleInputChange}
+        onBlur={commitDraft}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.currentTarget.blur();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            stepBy(1);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            stepBy(-1);
+          }
+        }}
+        className="min-w-0 flex-1 bg-transparent px-1 text-center font-mono-tabular text-xs leading-normal text-slate-900 focus:outline-none"
+      />
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => stepBy(1)}
+        disabled={max !== undefined && value >= max}
+        title={`增加${label}`}
+        aria-label={`增加${label}`}
+        className="flex w-7 shrink-0 touch-manipulation items-center justify-center border-l border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-35"
+      >
+        <Plus className="h-3 w-3" />
+      </button>
+    </div>
+  );
+}
+
+function DraftNumberInput({
+  value,
+  onChange,
+  min,
+  max,
+  precision = 2,
+  allowNegative = false,
+  ariaLabel,
+  resetKey,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+  min?: number;
+  max?: number;
+  precision?: number;
+  allowNegative?: boolean;
+  ariaLabel: string;
+  resetKey?: string;
+}) {
+  const [draft, setDraft] = useState(() => formatCleanNumber(value, precision));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(formatCleanNumber(value, precision));
+    }
+  }, [value, focused, precision]);
+
+  useEffect(() => {
+    setFocused(false);
+    setDraft(formatCleanNumber(value, precision));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetKey]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const normalized = normalizeNumericDraft(e.target.value);
+    const pattern = allowNegative ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
+    if (!pattern.test(normalized)) return;
+
+    setDraft(normalized);
+    if (isIntermediateDraft(normalized)) return;
+
+    const parsed = Number(normalized);
+    if (!Number.isFinite(parsed)) return;
+    if ((min === undefined || parsed >= min) && (max === undefined || parsed <= max)) {
+      onChange(Number(parsed.toFixed(precision)));
+    }
+  };
+
+  const commitDraft = () => {
+    setFocused(false);
+    const trimmed = draft.trim();
+    if (isIntermediateDraft(trimmed)) {
+      setDraft(formatCleanNumber(value, precision));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setDraft(formatCleanNumber(value, precision));
+      return;
+    }
+    const next = clampAndRound(parsed, min, max, precision);
+    onChange(next);
+    setDraft(formatCleanNumber(next, precision));
+  };
+
+  return (
+    <input
+      type="text"
+      inputMode={allowNegative ? 'text' : 'decimal'}
+      aria-label={ariaLabel}
+      value={draft}
+      onFocus={() => setFocused(true)}
+      onChange={handleChange}
+      onBlur={commitDraft}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.currentTarget.blur();
+        }
+      }}
+      className="mt-1 h-9 lg:h-8 w-full rounded-lg border border-slate-300 px-2 font-mono-tabular text-xs leading-normal text-slate-900 focus:border-blue-500 focus:outline-none"
+    />
+  );
+}
+
