@@ -24,6 +24,7 @@ import {
 import {
   getAllFonts,
   preloadBuiltinFonts,
+  preloadProjectTextFonts,
   registerCustomFontFile,
 } from './features/typography/fontLoader';
 import {
@@ -113,6 +114,13 @@ export default function App() {
       // Handled gracefully during export diagnostics if unavailable
     });
   }, []);
+
+  // Warm up active text object fonts (including fallback TTFs) when text/font/style changes
+  useEffect(() => {
+    preloadProjectTextFonts(project.objects).catch(() => {
+      // Handled gracefully during export diagnostics if unavailable
+    });
+  }, [project.objects]);
 
   const issues = useMemo(() => validateProject(project), [project]);
   const errorCount = useMemo(

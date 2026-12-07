@@ -12,8 +12,8 @@ import '@fontsource/noto-serif/400.css';
 import '@fontsource/noto-serif/700.css';
 import '@fontsource/quicksand/400.css';
 import '@fontsource/quicksand/700.css';
-import '@fontsource/caveat/400.css';
-import '@fontsource/caveat/700.css';
+import '@fontsource/kalam/400.css';
+import '@fontsource/kalam/700.css';
 import App from './App.tsx';
 import './index.css';
 

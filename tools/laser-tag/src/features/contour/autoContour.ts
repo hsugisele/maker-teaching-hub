@@ -21,8 +21,8 @@ import {
 } from '../dimensions/validation';
 import {
   getFontOption,
-  loadOpenTypeFontWithMeta,
-  textToCenteredSvgPathData,
+  loadTextFontChain,
+  textToCenteredSvgPathLayers,
 } from '../typography/fontLoader';
 
 interface Pt2D {
@@ -798,33 +798,30 @@ async function renderTextObjectToCtx(
   textObj: TextObject,
   dims: { width: number; height: number }
 ): Promise<void> {
-  const needsCjk = hasNonAsciiChars(textObj.content);
-  const { font, hasNativeBold, hasNativeItalic } = await loadOpenTypeFontWithMeta(
+  const { chain, missingChars } = await loadTextFontChain(
     textObj.fontId,
     textObj.bold,
     textObj.italic,
-    needsCjk
+    textObj.content
   );
 
-  if (font) {
+  if (chain.length > 0 && missingChars.length === 0) {
     try {
-      const useSyntheticItalic = textObj.italic && !hasNativeItalic;
-      const useSyntheticBold = textObj.bold && !hasNativeBold;
-      const pathRes = textToCenteredSvgPathData(font, textObj, {
-        syntheticItalic: useSyntheticItalic,
-      });
-      if (pathRes && pathRes.d) {
-        const p2d = new Path2D(pathRes.d);
-        ctx.fillStyle = '#000000';
-        ctx.fill(p2d);
-        if (useSyntheticBold || !textObj.filled) {
-          const boldExtra = useSyntheticBold ? Math.max(0.28, textObj.fontSize * 0.055) : 0;
-          const baseStroke = !textObj.filled ? Math.max(0.4, textObj.strokeWidth) : 0;
-          ctx.strokeStyle = '#000000';
-          ctx.lineWidth = Math.max(boldExtra, baseStroke + boldExtra * 0.65);
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'round';
-          ctx.stroke(p2d);
+      const pathRes = textToCenteredSvgPathLayers(chain, textObj);
+      if (pathRes && pathRes.layers.length > 0) {
+        for (const layer of pathRes.layers) {
+          const p2d = new Path2D(layer.d);
+          ctx.fillStyle = '#000000';
+          ctx.fill(p2d);
+          if (layer.syntheticBold || !textObj.filled) {
+            const boldExtra = layer.syntheticBold ? Math.max(0.18, textObj.fontSize * 0.05) : 0;
+            const baseStroke = !textObj.filled ? Math.max(0.4, textObj.strokeWidth) : 0;
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = Math.max(boldExtra, baseStroke + boldExtra * 0.65);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke(p2d);
+          }
         }
         return;
       }

@@ -16,8 +16,8 @@ import jetbrainsMono700 from '@fontsource/jetbrains-mono/files/jetbrains-mono-la
 import jetbrainsMono400Italic from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-italic.woff?url';
 import jetbrainsMono700Italic from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-italic.woff?url';
 
-import caveat400 from '@fontsource/caveat/files/caveat-latin-400-normal.woff?url';
-import caveat700 from '@fontsource/caveat/files/caveat-latin-700-normal.woff?url';
+import kalam400 from '@fontsource/kalam/files/kalam-latin-400-normal.woff?url';
+import kalam700 from '@fontsource/kalam/files/kalam-latin-700-normal.woff?url';
 
 export interface FontOption {
   id: string;
@@ -27,6 +27,7 @@ export interface FontOption {
   licenseNote: string;
   isCustom?: boolean;
   supportsBuiltInCjkPath: boolean;
+  preferTtfForAllText?: boolean;
   woffUrls: {
     normal: string;
     bold?: string;
@@ -47,6 +48,7 @@ export const BUILTIN_FONTS: FontOption[] = [
     cssFamily: '"Noto Sans TC", "Noto Sans", "PingFang TC", "Microsoft JhengHei", sans-serif',
     licenseNote: 'SIL OFL 1.1（支援繁體中文與英數向量 Path）',
     supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
     woffUrls: {
       normal: notoSans400,
       bold: notoSans700,
@@ -65,6 +67,7 @@ export const BUILTIN_FONTS: FontOption[] = [
     cssFamily: '"Noto Serif TC", "Noto Serif", "PMingLiU", serif',
     licenseNote: 'SIL OFL 1.1（支援繁體中文與英數向量 Path）',
     supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
     woffUrls: {
       normal: notoSerif400,
       bold: notoSerif700,
@@ -83,6 +86,7 @@ export const BUILTIN_FONTS: FontOption[] = [
     cssFamily: '"Huninn", "Quicksand", "Noto Sans TC", "PingFang TC", ui-rounded, sans-serif',
     licenseNote: 'SIL OFL 1.1（臺灣繁體中文圓體，支援向量 Path）',
     supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
     woffUrls: {
       normal: quicksand400,
       bold: quicksand700,
@@ -98,6 +102,7 @@ export const BUILTIN_FONTS: FontOption[] = [
     cssFamily: '"Iansui", "LXGW WenKai TC", "Kaiti TC", "Noto Sans TC", cursive',
     licenseNote: 'SIL OFL 1.1（臺灣繁體中文手寫體，支援向量 Path）',
     supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
     woffUrls: {
       normal: notoSans400,
     },
@@ -112,12 +117,14 @@ export const BUILTIN_FONTS: FontOption[] = [
     cssFamily: '"LXGW WenKai TC", "Iansui", "Noto Sans TC", cursive',
     licenseNote: 'SIL OFL 1.1（繁體中文溫潤手寫體，支援向量 Path）',
     supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
     woffUrls: {
       normal: notoSans400,
       bold: notoSans700,
     },
     cjkTtfUrls: {
       normal: 'https://fonts.gstatic.com/s/lxgwwenkaitc/v11/w8gDH20td8wNsI3f40DmtXZb48uK.ttf',
+      bold: 'https://fonts.gstatic.com/s/lxgwwenkaitc/v11/w8gAH20td8wNsI3f40DmtXZb4_M2Avkp.ttf',
     },
   },
   {
@@ -127,6 +134,7 @@ export const BUILTIN_FONTS: FontOption[] = [
     cssFamily: '"ChenYuluoyan", "Iansui", "Noto Sans TC", cursive',
     licenseNote: 'SIL OFL 1.1（臺灣開源繁體手寫字型，支援向量 Path）',
     supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
     woffUrls: {
       normal: notoSans400,
     },
@@ -141,6 +149,7 @@ export const BUILTIN_FONTS: FontOption[] = [
     cssFamily: '"Yuji Mai", "cwTeXKai", "Yuji Syuku", "Kaiti TC", "DFKai-SB", serif',
     licenseNote: 'SIL OFL 1.1（東方書法毛筆字型，支援向量 Path）',
     supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
     woffUrls: {
       normal: notoSerif400,
     },
@@ -165,13 +174,13 @@ export const BUILTIN_FONTS: FontOption[] = [
   {
     id: 'handwriting',
     name: '英數草寫手寫',
-    categoryLabel: 'Caveat 手寫草體',
-    cssFamily: '"Caveat", "Iansui", "Noto Sans TC", cursive',
-    licenseNote: 'SIL Open Font License 1.1（內建英數手寫向量檔）',
+    categoryLabel: 'Kalam 手寫草體',
+    cssFamily: '"Kalam", "Iansui", "Noto Sans TC", cursive',
+    licenseNote: 'SIL Open Font License 1.1（內建乾淨閉合向量手寫字型）',
     supportsBuiltInCjkPath: false,
     woffUrls: {
-      normal: caveat400,
-      bold: caveat700,
+      normal: kalam400,
+      bold: kalam700,
     },
   },
 ];

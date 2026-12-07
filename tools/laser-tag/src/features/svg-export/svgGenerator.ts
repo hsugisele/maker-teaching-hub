@@ -10,8 +10,8 @@ import type {
 import {
   analyzeTextObjectsForPathExport,
   getFontOption,
-  loadOpenTypeFontWithMeta,
-  textToCenteredSvgPathData,
+  loadTextFontChain,
+  textToCenteredSvgPathLayers,
 } from '../typography/fontLoader';
 import { validateProject } from '../dimensions/validation';
 
@@ -82,30 +82,33 @@ async function textObjectToSvgElement(
   const transform = `translate(${fmt(obj.x)}, ${fmt(obj.y)}) rotate(${fmt(obj.rotation)})`;
 
   if (options.convertTextToPath) {
-    const hasNonAscii = /[^\x00-\x7F]/.test(obj.content);
-    const { font, hasNativeBold, hasNativeItalic } = await loadOpenTypeFontWithMeta(
+    const { chain, missingChars } = await loadTextFontChain(
       obj.fontId,
       obj.bold,
       obj.italic,
-      hasNonAscii
+      obj.content
     );
-    if (font) {
-      const pathData = textToCenteredSvgPathData(font, obj, {
-        syntheticItalic: obj.italic && !hasNativeItalic,
-      });
-      if (pathData) {
-        const useSyntheticBold = obj.bold && !hasNativeBold;
-        const pathStrokeAttr = useSyntheticBold
-          ? options.engraveColor
-          : strokeAttr;
-        const boldExtra = useSyntheticBold ? Math.max(0.24, obj.fontSize * 0.05) : 0;
-        const pathStrokeWidthAttr =
-          useSyntheticBold || !obj.filled
-            ? ` stroke-width="${fmt(Math.max(boldExtra, (obj.filled ? 0 : obj.strokeWidth) + boldExtra * 0.65))}" stroke-linejoin="round" stroke-linecap="round"`
-            : '';
+    if (chain.length > 0 && missingChars.length === 0) {
+      const pathRes = textToCenteredSvgPathLayers(chain, obj);
+      if (pathRes && pathRes.layers.length > 0) {
+        const pathsMarkup = pathRes.layers
+          .map((layer) => {
+            const useSyntheticBold = layer.syntheticBold;
+            const pathStrokeAttr = useSyntheticBold
+              ? options.engraveColor
+              : strokeAttr;
+            const boldExtra = useSyntheticBold ? Math.max(0.14, obj.fontSize * 0.045) : 0;
+            const pathStrokeWidthAttr =
+              useSyntheticBold || !obj.filled
+                ? ` stroke-width="${fmt(Math.max(boldExtra, (obj.filled ? 0 : obj.strokeWidth) + boldExtra * 0.65))}" stroke-linejoin="round" stroke-linecap="round"`
+                : '';
+            return `      <path d="${layer.d}" fill="${fillAttr}" stroke="${pathStrokeAttr}"${pathStrokeWidthAttr} />`;
+          })
+          .join('\n');
+
         return {
           convertedToPath: true,
-          svg: `    <g id="${escapeXml(obj.id)}" data-text="${escapeXml(obj.content)}" transform="${transform}">\n      <path d="${pathData.d}" fill="${fillAttr}" stroke="${pathStrokeAttr}"${pathStrokeWidthAttr} />\n    </g>`,
+          svg: `    <g id="${escapeXml(obj.id)}" data-text="${escapeXml(obj.content)}" transform="${transform}">\n${pathsMarkup}\n    </g>`,
         };
       }
     }

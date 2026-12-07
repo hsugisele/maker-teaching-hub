@@ -1,11 +1,28 @@
-import opentype, { type Font } from 'opentype.js';
+import opentype, { type Font, type Glyph, type Path as OpenTypePath } from 'opentype.js';
 import { BUILTIN_FONTS, type FontOption } from '../../data/fonts';
-import type { TextObject, TextPathReportItem } from '../../types/design';
+import type { DesignObject, TextObject, TextPathReportItem } from '../../types/design';
 
 const parsedFontCache = new Map<string, Font>();
 const loadingPromises = new Map<string, Promise<Font | null>>();
 const customFontsRegistry = new Map<string, FontOption>();
 const customFontBuffers = new Map<string, ArrayBuffer>();
+
+const INTERNAL_FALLBACK_FONTS: Record<string, FontOption> = {
+  __cwtexkai__: {
+    id: '__cwtexkai__',
+    name: 'cwTeXKai 楷書',
+    categoryLabel: 'cwTeXKai',
+    cssFamily: '"cwTeXKai", serif',
+    licenseNote: 'SIL OFL 1.1',
+    supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
+    woffUrls: { normal: '' },
+    cjkTtfUrls: {
+      normal:
+        'https://cdn.jsdelivr.net/gh/l10n-tw/cwtex-q-fonts-TTFs@master/ttf/cwTeXQKai-Medium.ttf',
+    },
+  },
+};
 
 function variantKey(fontId: string, bold: boolean, italic: boolean, isCjk = false): string {
   return `${fontId}::${isCjk ? 'cjk' : 'lat'}::${bold ? 'b' : 'n'}::${italic ? 'i' : 'n'}`;
@@ -26,6 +43,7 @@ export function getFontOption(fontId: string): FontOption {
   return (
     customFontsRegistry.get(fontId) ??
     BUILTIN_FONTS.find((f) => f.id === fontId) ??
+    INTERNAL_FALLBACK_FONTS[fontId] ??
     BUILTIN_FONTS[0]
   );
 }
@@ -34,6 +52,23 @@ export interface LoadedFontResult {
   font: Font | null;
   hasNativeBold: boolean;
   hasNativeItalic: boolean;
+}
+
+export interface LoadedFontEntry {
+  fontId: string;
+  font: Font;
+  hasNativeBold: boolean;
+  hasNativeItalic: boolean;
+}
+
+export interface TextFontChainResult {
+  chain: LoadedFontEntry[];
+  missingChars: string[];
+}
+
+export interface SvgPathLayer {
+  d: string;
+  syntheticBold: boolean;
 }
 
 function getFontVariantMeta(
@@ -85,6 +120,34 @@ function getFontVariantMeta(
   };
 }
 
+async function fetchAndParseFont(key: string, url: string): Promise<Font | null> {
+  if (!url) return null;
+  if (parsedFontCache.has(key)) {
+    return parsedFontCache.get(key) ?? null;
+  }
+
+  let promise = loadingPromises.get(key);
+  if (!promise) {
+    promise = (async () => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) return null;
+        const buffer = await response.arrayBuffer();
+        const font = opentype.parse(buffer);
+        parsedFontCache.set(key, font);
+        return font;
+      } catch {
+        return null;
+      } finally {
+        loadingPromises.delete(key);
+      }
+    })();
+    loadingPromises.set(key, promise);
+  }
+
+  return promise;
+}
+
 export async function loadOpenTypeFontWithMeta(
   fontId: string,
   bold: boolean,
@@ -112,40 +175,34 @@ export async function loadOpenTypeFontWithMeta(
     return { font: null, hasNativeBold: false, hasNativeItalic: false };
   }
 
-  const useCjk = Boolean(preferCjk && fontOpt.cjkTtfUrls);
+  const useCjk = Boolean(fontOpt.cjkTtfUrls && (preferCjk || fontOpt.preferTtfForAllText));
   const meta = getFontVariantMeta(fontOpt, bold, italic, useCjk);
   const key = variantKey(fontOpt.id, meta.hasNativeBold, meta.hasNativeItalic, useCjk);
-
-  if (parsedFontCache.has(key)) {
+  const font = await fetchAndParseFont(key, meta.url);
+  if (font) {
     return {
-      font: parsedFontCache.get(key) ?? null,
+      font,
       hasNativeBold: meta.hasNativeBold,
       hasNativeItalic: meta.hasNativeItalic,
     };
   }
 
-  let promise = loadingPromises.get(key);
-  if (!promise) {
-    promise = (async () => {
-      try {
-        const response = await fetch(meta.url);
-        if (!response.ok) return null;
-        const buffer = await response.arrayBuffer();
-        const font = opentype.parse(buffer);
-        parsedFontCache.set(key, font);
-        return font;
-      } catch {
-        return null;
-      } finally {
-        loadingPromises.delete(key);
-      }
-    })();
-    loadingPromises.set(key, promise);
+  // Fallback to bundled WOFF if TTF fetch failed (e.g. offline environment)
+  if (useCjk && fontOpt.woffUrls.normal) {
+    const latMeta = getFontVariantMeta(fontOpt, bold, italic, false);
+    const latKey = variantKey(fontOpt.id, latMeta.hasNativeBold, latMeta.hasNativeItalic, false);
+    const latFont = await fetchAndParseFont(latKey, latMeta.url);
+    if (latFont) {
+      return {
+        font: latFont,
+        hasNativeBold: latMeta.hasNativeBold,
+        hasNativeItalic: latMeta.hasNativeItalic,
+      };
+    }
   }
 
-  const font = await promise;
   return {
-    font,
+    font: null,
     hasNativeBold: meta.hasNativeBold,
     hasNativeItalic: meta.hasNativeItalic,
   };
@@ -161,8 +218,116 @@ export async function loadOpenTypeFont(
   return res.font;
 }
 
+function getFallbackFontIds(fontId: string): string[] {
+  switch (fontId) {
+    case 'calligraphy':
+      return ['__cwtexkai__', 'serif', 'sans'];
+    case 'handwriting-tc':
+      return ['handwriting-wenkai', 'sans'];
+    case 'handwriting-wenkai':
+      return ['handwriting-tc', 'sans'];
+    case 'chenyuluoyan':
+      return ['handwriting-tc', 'sans'];
+    case 'rounded':
+      return ['sans'];
+    case 'serif':
+      return ['sans'];
+    case 'mono':
+      return ['sans'];
+    case 'handwriting':
+      return ['handwriting-tc', 'sans'];
+    case 'sans':
+      return [];
+    default:
+      return ['sans'];
+  }
+}
+
+function fontSupportsChar(font: Font, ch: string): boolean {
+  const glyph = font.charToGlyph(ch);
+  return Boolean(glyph && glyph.index !== 0);
+}
+
+/**
+ * Loads the primary font and, if any non-whitespace glyph is missing (for instance
+ * CJK characters inside Yuji Mai / Kalam / JetBrains Mono, or symbols like ♥),
+ * loads matching fallback fonts mirroring `cssFamily` so the full string can
+ * be exported cleanly as vector `<path>` elements.
+ */
+export async function loadTextFontChain(
+  fontId: string,
+  bold: boolean,
+  italic: boolean,
+  content: string
+): Promise<TextFontChainResult> {
+  const fontOpt = getFontOption(fontId);
+  const needsCjk = hasNonAsciiChars(content);
+  const primaryRes = await loadOpenTypeFontWithMeta(
+    fontId,
+    bold,
+    italic,
+    needsCjk || Boolean(fontOpt.preferTtfForAllText)
+  );
+
+  const chain: LoadedFontEntry[] = [];
+  if (primaryRes.font) {
+    chain.push({
+      fontId: fontOpt.id,
+      font: primaryRes.font,
+      hasNativeBold: primaryRes.hasNativeBold,
+      hasNativeItalic: primaryRes.hasNativeItalic,
+    });
+  }
+
+  const uniqueNonSpaceChars = Array.from(
+    new Set(Array.from(content).filter((ch) => !/\s/.test(ch)))
+  );
+
+  const findUncovered = () =>
+    uniqueNonSpaceChars.filter((ch) => !chain.some((entry) => fontSupportsChar(entry.font, ch)));
+
+  let missingChars = findUncovered();
+
+  if (missingChars.length > 0) {
+    const missingHasNonAscii = missingChars.some((ch) => ch.charCodeAt(0) > 127);
+    const fallbacks = getFallbackFontIds(fontId);
+    for (const fbId of fallbacks) {
+      if (chain.some((entry) => entry.fontId === fbId)) continue;
+      const fbOpt = getFontOption(fbId);
+      const fbRes = await loadOpenTypeFontWithMeta(
+        fbId,
+        bold,
+        italic,
+        missingHasNonAscii || needsCjk || Boolean(fbOpt.preferTtfForAllText)
+      );
+      if (fbRes.font) {
+        chain.push({
+          fontId: fbOpt.id,
+          font: fbRes.font,
+          hasNativeBold: fbRes.hasNativeBold,
+          hasNativeItalic: fbRes.hasNativeItalic,
+        });
+        missingChars = findUncovered();
+        if (missingChars.length === 0) break;
+      }
+    }
+  }
+
+  return { chain, missingChars };
+}
+
 export async function preloadBuiltinFonts(): Promise<void> {
-  await Promise.all(BUILTIN_FONTS.map((f) => loadOpenTypeFont(f.id, false, false, false)));
+  await Promise.all(
+    BUILTIN_FONTS.map((f) => loadOpenTypeFont(f.id, false, false, false))
+  );
+}
+
+export async function preloadProjectTextFonts(objects: DesignObject[]): Promise<void> {
+  const textObjs = objects.filter((o): o is TextObject => o.type === 'text' && o.content.trim().length > 0);
+  if (textObjs.length === 0) return;
+  await Promise.all(
+    textObjs.map((t) => loadTextFontChain(t.fontId, t.bold, t.italic, t.content))
+  );
 }
 
 /**
@@ -224,14 +389,13 @@ export function checkTextGlyphSupport(
   if (!font) {
     return {
       supported: false,
-      missingChars: Array.from(new Set(content.replace(/\s/g, '').split(''))),
+      missingChars: Array.from(new Set(Array.from(content).filter((c) => !/\s/.test(c)))),
     };
   }
   const missing = new Set<string>();
   for (const ch of content) {
     if (/\s/.test(ch)) continue;
-    const glyph = font.charToGlyph(ch);
-    if (!glyph || glyph.index === 0) {
+    if (!fontSupportsChar(font, ch)) {
       missing.add(ch);
     }
   }
@@ -247,8 +411,6 @@ export async function analyzeTextObjectsForPathExport(
   return Promise.all(
     texts.map(async (t) => {
       const fontOpt = getFontOption(t.fontId);
-      const needsCjk = hasNonAsciiChars(t.content);
-      const font = await loadOpenTypeFont(t.fontId, t.bold, t.italic, needsCjk);
       const trimmed = t.content.trim();
       if (!trimmed) {
         return {
@@ -260,7 +422,16 @@ export async function analyzeTextObjectsForPathExport(
           reason: '文字內容為空白',
         };
       }
-      if (!font) {
+
+      const needsCjk = hasNonAsciiChars(t.content);
+      const { chain, missingChars } = await loadTextFontChain(
+        t.fontId,
+        t.bold,
+        t.italic,
+        t.content
+      );
+
+      if (chain.length === 0) {
         return {
           objectId: t.id,
           content: t.content,
@@ -272,17 +443,18 @@ export async function analyzeTextObjectsForPathExport(
             : '向量字型檔尚未載入完成',
         };
       }
-      const coverage = checkTextGlyphSupport(font, t.content);
-      if (!coverage.supported) {
+
+      if (missingChars.length > 0) {
         return {
           objectId: t.id,
           content: t.content,
           fontName: fontOpt.name,
           canConvertToPath: false,
-          missingChars: coverage.missingChars,
-          reason: `目前向量字型缺少字元：${coverage.missingChars.slice(0, 6).join('、')}${coverage.missingChars.length > 6 ? '…' : ''}`,
+          missingChars,
+          reason: `目前向量字型缺少字元：${missingChars.slice(0, 6).join('、')}${missingChars.length > 6 ? '…' : ''}`,
         };
       }
+
       return {
         objectId: t.id,
         content: t.content,
@@ -296,30 +468,309 @@ export async function analyzeTextObjectsForPathExport(
 
 const SYNTHETIC_ITALIC_SLANT = 0.2125;
 
-function measureLineWidthWithSpacing(
-  font: Font,
-  line: string,
+interface FontRun {
+  entry: LoadedFontEntry;
+  text: string;
+  isSpacePlaceholder?: boolean;
+  spaceChar?: string;
+}
+
+function splitLineIntoFontRuns(line: string, chain: LoadedFontEntry[]): FontRun[] {
+  if (line.length === 0 || chain.length === 0) return [];
+  const runs: FontRun[] = [];
+  const primary = chain[0];
+
+  for (const ch of line) {
+    if (/\s/.test(ch)) {
+      const spaceEntry = chain.find((entry) => fontSupportsChar(entry.font, ch));
+      if (spaceEntry) {
+        const last = runs[runs.length - 1];
+        if (last && !last.isSpacePlaceholder && last.entry === spaceEntry) {
+          last.text += ch;
+        } else {
+          runs.push({ entry: spaceEntry, text: ch });
+        }
+      } else {
+        runs.push({
+          entry: primary,
+          text: ch,
+          isSpacePlaceholder: true,
+          spaceChar: ch,
+        });
+      }
+      continue;
+    }
+
+    const resolved = chain.find((entry) => fontSupportsChar(entry.font, ch)) ?? primary;
+    const last = runs[runs.length - 1];
+    if (last && !last.isSpacePlaceholder && last.entry === resolved) {
+      last.text += ch;
+    } else {
+      runs.push({ entry: resolved, text: ch });
+    }
+  }
+
+  return runs;
+}
+
+function measureRunsWidth(
+  runs: FontRun[],
   fontSize: number,
   letterSpacingMm: number
 ): number {
-  if (line.length === 0) return 0;
-  const glyphs = font.stringToGlyphs(line);
-  const scale = fontSize / (font.unitsPerEm || 1000);
+  if (runs.length === 0) return 0;
   let width = 0;
-  for (let i = 0; i < glyphs.length; i++) {
-    const g = glyphs[i];
-    width += (g.advanceWidth ?? 0) * scale;
-    if (i > 0) {
-      let kern = 0;
-      try {
-        kern = font.getKerningValue(glyphs[i - 1], g) || 0;
-      } catch {
-        kern = 0;
+  let glyphIndexAcrossLine = 0;
+
+  for (const run of runs) {
+    if (run.isSpacePlaceholder) {
+      if (glyphIndexAcrossLine > 0) {
+        width += letterSpacingMm;
       }
-      width += kern * scale + letterSpacingMm;
+      width += run.spaceChar === '\u3000' ? fontSize : fontSize * 0.3;
+      glyphIndexAcrossLine++;
+      continue;
+    }
+
+    const font = run.entry.font;
+    const glyphs: Glyph[] = font.stringToGlyphs(run.text);
+    const scale = fontSize / (font.unitsPerEm || 1000);
+    for (let i = 0; i < glyphs.length; i++) {
+      const g = glyphs[i];
+      if (glyphIndexAcrossLine > 0) {
+        let kern = 0;
+        if (i > 0) {
+          try {
+            kern = font.getKerningValue(glyphs[i - 1], g) || 0;
+          } catch {
+            kern = 0;
+          }
+        }
+        width += kern * scale + letterSpacingMm;
+      }
+      width += (g.advanceWidth ?? 0) * scale;
+      glyphIndexAcrossLine++;
     }
   }
+
   return Math.max(0, width);
+}
+
+function shearPathAroundBaseline(
+  path: OpenTypePath,
+  baselineY: number,
+  slant: number
+): void {
+  for (const cmd of path.commands) {
+    if ('x' in cmd && 'y' in cmd && typeof cmd.x === 'number' && typeof cmd.y === 'number') {
+      cmd.x = cmd.x - (cmd.y - baselineY) * slant;
+    }
+    if ('x1' in cmd && 'y1' in cmd && typeof cmd.x1 === 'number' && typeof cmd.y1 === 'number') {
+      cmd.x1 = cmd.x1 - (cmd.y1 - baselineY) * slant;
+    }
+    if ('x2' in cmd && 'y2' in cmd && typeof cmd.x2 === 'number' && typeof cmd.y2 === 'number') {
+      cmd.x2 = cmd.x2 - (cmd.y2 - baselineY) * slant;
+    }
+  }
+}
+
+function ensureClosedSubpaths(path: OpenTypePath): void {
+  const src = path.commands;
+  if (src.length === 0) return;
+
+  const closed: OpenTypePath['commands'] = [];
+  let hasSubpathStart = false;
+  let hasDrawInSubpath = false;
+  let lastWasClose = false;
+
+  for (const cmd of src) {
+    if (cmd.type === 'M') {
+      if (hasSubpathStart && hasDrawInSubpath && !lastWasClose) {
+        closed.push({ type: 'Z' });
+      }
+      closed.push(cmd);
+      hasSubpathStart = true;
+      hasDrawInSubpath = false;
+      lastWasClose = false;
+    } else if (cmd.type === 'Z') {
+      if (hasSubpathStart && hasDrawInSubpath && !lastWasClose) {
+        closed.push(cmd);
+        lastWasClose = true;
+      }
+    } else {
+      closed.push(cmd);
+      hasDrawInSubpath = true;
+      lastWasClose = false;
+    }
+  }
+
+  if (hasSubpathStart && hasDrawInSubpath && !lastWasClose) {
+    closed.push({ type: 'Z' });
+  }
+
+  path.commands = closed;
+}
+
+function isBBoxValid(bbox: { x1: number; y1: number; x2: number; y2: number }): boolean {
+  return (
+    Number.isFinite(bbox.x1) &&
+    Number.isFinite(bbox.x2) &&
+    Number.isFinite(bbox.y1) &&
+    Number.isFinite(bbox.y2) &&
+    bbox.x2 >= bbox.x1 &&
+    bbox.y2 >= bbox.y1
+  );
+}
+
+/**
+ * Generates one or more centered SVG `<path>` layers (separated only if some glyphs
+ * have native bold while fallback glyphs need synthetic bold stroke) around (0, 0) in mm.
+ */
+export function textToCenteredSvgPathLayers(
+  chain: LoadedFontEntry[],
+  textObj: TextObject
+): { layers: SvgPathLayer[]; width: number; height: number } | null {
+  if (chain.length === 0) return null;
+
+  try {
+    const lines = textObj.content.split(/\r?\n/);
+    const allGlyphsCovered = Array.from(textObj.content).every(
+      (ch) => /\s/.test(ch) || chain.some((entry) => fontSupportsChar(entry.font, ch))
+    );
+    if (!allGlyphsCovered) {
+      return null;
+    }
+
+    const primaryFont = chain[0].font;
+    const primaryUnitsPerEm = primaryFont.unitsPerEm || 1000;
+    const fontSize = textObj.fontSize;
+    const lineHeightMult = textObj.lineHeight ?? 1.25;
+    const letterSpacingMm = textObj.letterSpacing ?? 0;
+    const lineHeight = fontSize * lineHeightMult;
+    const primaryScale = fontSize / primaryUnitsPerEm;
+    const ascender =
+      (Number.isFinite(primaryFont.ascender) ? primaryFont.ascender : primaryUnitsPerEm * 0.8) *
+      primaryScale;
+    const descender =
+      (Number.isFinite(primaryFont.descender) ? primaryFont.descender : -primaryUnitsPerEm * 0.2) *
+      primaryScale;
+
+    const lineRuns = lines.map((line) => splitLineIntoFontRuns(line, chain));
+    const lineWidths = lineRuns.map((runs) =>
+      measureRunsWidth(runs, fontSize, letterSpacingMm)
+    );
+    const maxWidth = Math.max(...lineWidths, 0.1);
+    const totalHeight = (lines.length - 1) * lineHeight + (ascender - descender);
+    const firstBaselineY = -totalHeight / 2 + ascender;
+
+    const nativeBoldPath = new opentype.Path();
+    const syntheticBoldPath = new opentype.Path();
+
+    lineRuns.forEach((runs, lineIdx) => {
+      const lw = lineWidths[lineIdx];
+      let startX = -lw / 2;
+      if (textObj.align === 'left') {
+        startX = -maxWidth / 2;
+      } else if (textObj.align === 'right') {
+        startX = maxWidth / 2 - lw;
+      }
+      const baselineY = firstBaselineY + lineIdx * lineHeight;
+      let cursorX = startX;
+      let glyphIndexAcrossLine = 0;
+
+      for (const run of runs) {
+        if (run.isSpacePlaceholder) {
+          if (glyphIndexAcrossLine > 0) {
+            cursorX += letterSpacingMm;
+          }
+          cursorX += run.spaceChar === '\u3000' ? fontSize : fontSize * 0.3;
+          glyphIndexAcrossLine++;
+          continue;
+        }
+
+        const font = run.entry.font;
+        const scale = fontSize / (font.unitsPerEm || 1000);
+        const glyphs = font.stringToGlyphs(run.text);
+        const applySyntheticItalic = textObj.italic && !run.entry.hasNativeItalic;
+        const targetPath =
+          textObj.bold && !run.entry.hasNativeBold ? syntheticBoldPath : nativeBoldPath;
+
+        for (let i = 0; i < glyphs.length; i++) {
+          const g = glyphs[i];
+          if (glyphIndexAcrossLine > 0) {
+            let kern = 0;
+            if (i > 0) {
+              try {
+                kern = font.getKerningValue(glyphs[i - 1], g) || 0;
+              } catch {
+                kern = 0;
+              }
+            }
+            cursorX += kern * scale + letterSpacingMm;
+          }
+
+          if (g.index !== 0) {
+            const gPath = g.getPath(cursorX, baselineY, fontSize);
+            if (applySyntheticItalic) {
+              shearPathAroundBaseline(gPath, baselineY, SYNTHETIC_ITALIC_SLANT);
+            }
+            targetPath.extend(gPath);
+          }
+
+          cursorX += (g.advanceWidth ?? 0) * scale;
+          glyphIndexAcrossLine++;
+        }
+      }
+    });
+
+    const layers: SvgPathLayer[] = [];
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+
+    if (nativeBoldPath.commands.length > 0) {
+      ensureClosedSubpaths(nativeBoldPath);
+      const d = nativeBoldPath.toPathData(3);
+      if (d && d.trim().length > 0) {
+        layers.push({ d, syntheticBold: false });
+        const b = nativeBoldPath.getBoundingBox();
+        if (isBBoxValid(b)) {
+          minX = Math.min(minX, b.x1);
+          minY = Math.min(minY, b.y1);
+          maxX = Math.max(maxX, b.x2);
+          maxY = Math.max(maxY, b.y2);
+        }
+      }
+    }
+
+    if (syntheticBoldPath.commands.length > 0) {
+      ensureClosedSubpaths(syntheticBoldPath);
+      const d = syntheticBoldPath.toPathData(3);
+      if (d && d.trim().length > 0) {
+        layers.push({ d, syntheticBold: true });
+        const b = syntheticBoldPath.getBoundingBox();
+        if (isBBoxValid(b)) {
+          minX = Math.min(minX, b.x1);
+          minY = Math.min(minY, b.y1);
+          maxX = Math.max(maxX, b.x2);
+          maxY = Math.max(maxY, b.y2);
+        }
+      }
+    }
+
+    if (layers.length === 0 || !Number.isFinite(minX) || !Number.isFinite(maxX)) {
+      return null;
+    }
+
+    return {
+      layers,
+      width: Math.max(0.5, maxX - minX),
+      height: Math.max(0.5, maxY - minY),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -331,95 +782,19 @@ export function textToCenteredSvgPathData(
   textObj: TextObject,
   options?: { syntheticItalic?: boolean }
 ): { d: string; width: number; height: number } | null {
-  try {
-    const lines = textObj.content.split(/\r?\n/);
-    const coverage = checkTextGlyphSupport(font, textObj.content);
-    if (!coverage.supported) {
-      return null;
-    }
-
-    const unitsPerEm = font.unitsPerEm || 1000;
-    const fontSize = textObj.fontSize;
-    const lineHeightMult = textObj.lineHeight ?? 1.25;
-    const letterSpacingMm = textObj.letterSpacing ?? 0;
-    const lineHeight = fontSize * lineHeightMult;
-    const scale = fontSize / unitsPerEm;
-    const ascender = (Number.isFinite(font.ascender) ? font.ascender : unitsPerEm * 0.8) * scale;
-    const descender = (Number.isFinite(font.descender) ? font.descender : -unitsPerEm * 0.2) * scale;
-
-    const lineWidths = lines.map((line) =>
-      measureLineWidthWithSpacing(font, line, fontSize, letterSpacingMm)
-    );
-    const maxWidth = Math.max(...lineWidths, 0.1);
-    const totalHeight = (lines.length - 1) * lineHeight + (ascender - descender);
-
-    const firstBaselineY = -totalHeight / 2 + ascender;
-    const combinedPath = new opentype.Path();
-
-    lines.forEach((line, idx) => {
-      const lw = lineWidths[idx];
-      let startX = -lw / 2;
-      if (textObj.align === 'left') {
-        startX = -maxWidth / 2;
-      } else if (textObj.align === 'right') {
-        startX = maxWidth / 2 - lw;
-      }
-      const baselineY = firstBaselineY + idx * lineHeight;
-      const glyphs = font.stringToGlyphs(line);
-      let cursorX = startX;
-      for (let i = 0; i < glyphs.length; i++) {
-        const g = glyphs[i];
-        if (i > 0) {
-          let kern = 0;
-          try {
-            kern = font.getKerningValue(glyphs[i - 1], g) || 0;
-          } catch {
-            kern = 0;
-          }
-          cursorX += kern * scale + letterSpacingMm;
-        }
-        const gPath = g.getPath(cursorX, baselineY, fontSize);
-        combinedPath.extend(gPath);
-        cursorX += (g.advanceWidth ?? 0) * scale;
-      }
-    });
-
-    if (options?.syntheticItalic) {
-      for (const cmd of combinedPath.commands) {
-        if ('x' in cmd && 'y' in cmd && typeof cmd.x === 'number' && typeof cmd.y === 'number') {
-          cmd.x = cmd.x - cmd.y * SYNTHETIC_ITALIC_SLANT;
-        }
-        if ('x1' in cmd && 'y1' in cmd && typeof cmd.x1 === 'number' && typeof cmd.y1 === 'number') {
-          cmd.x1 = cmd.x1 - cmd.y1 * SYNTHETIC_ITALIC_SLANT;
-        }
-        if ('x2' in cmd && 'y2' in cmd && typeof cmd.x2 === 'number' && typeof cmd.y2 === 'number') {
-          cmd.x2 = cmd.x2 - cmd.y2 * SYNTHETIC_ITALIC_SLANT;
-        }
-      }
-    }
-
-    const d = combinedPath.toPathData(3);
-    if (!d || d.trim().length === 0) {
-      return null;
-    }
-
-    const bbox = combinedPath.getBoundingBox();
-    if (
-      !Number.isFinite(bbox.x1) ||
-      !Number.isFinite(bbox.x2) ||
-      !Number.isFinite(bbox.y1) ||
-      !Number.isFinite(bbox.y2)
-    ) {
-      return null;
-    }
-    return {
-      d,
-      width: Math.max(0.5, bbox.x2 - bbox.x1),
-      height: Math.max(0.5, bbox.y2 - bbox.y1),
-    };
-  } catch {
-    return null;
-  }
+  const entry: LoadedFontEntry = {
+    fontId: textObj.fontId,
+    font,
+    hasNativeBold: !textObj.bold,
+    hasNativeItalic: options?.syntheticItalic ? false : true,
+  };
+  const res = textToCenteredSvgPathLayers([entry], textObj);
+  if (!res || res.layers.length === 0) return null;
+  return {
+    d: res.layers.map((l) => l.d).join(' '),
+    width: res.width,
+    height: res.height,
+  };
 }
 
 let measureCanvas: HTMLCanvasElement | null = null;
@@ -432,7 +807,9 @@ export function measureTextBoxMm(textObj: TextObject): { width: number; height: 
   const letterSpacingMm = textObj.letterSpacing ?? 0;
   const needsCjk = hasNonAsciiChars(textObj.content);
 
-  const useCjk = needsCjk && Boolean(fontOpt.cjkTtfUrls);
+  const useCjk = Boolean(
+    fontOpt.cjkTtfUrls && (needsCjk || fontOpt.preferTtfForAllText)
+  );
   const meta = fontOpt.isCustom
     ? { hasNativeBold: false, hasNativeItalic: false }
     : getFontVariantMeta(fontOpt, textObj.bold, textObj.italic, useCjk);
