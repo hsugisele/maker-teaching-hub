@@ -65,7 +65,8 @@ function SymbolThumbnail({ symbol }: { symbol: SymbolDefinition }) {
             symbol.category === 'christmas' ||
             symbol.category === 'newyear' ||
             symbol.category === 'speech-bubble' ||
-            symbol.category === 'cute-animals'
+            symbol.category === 'cute-animals' ||
+            symbol.category.startsWith('sports-')
           ? 3.6
           : symbol.category === 'corner'
           ? 4.2
@@ -188,6 +189,9 @@ export const AssetPanel: React.FC<AssetPanelProps> = ({
     'newyear',
     'speech-bubble',
     'cute-animals',
+    'sports-balls',
+    'sports-action',
+    'sports-gear',
   ];
   const visibleCategories =
     symbolFilter === 'all' ? categories : categories.filter((c) => c === symbolFilter);
@@ -639,6 +643,9 @@ export const AssetPanel: React.FC<AssetPanelProps> = ({
                     { id: 'newyear', label: '新年節慶' },
                     { id: 'speech-bubble', label: '對話框' },
                     { id: 'cute-animals', label: '可愛動物' },
+                    { id: 'sports-balls', label: '運動球類' },
+                    { id: 'sports-action', label: '競技賽跑' },
+                    { id: 'sports-gear', label: '獎盃裝備' },
                   ] as const
                 ).map((item) => (
                   <button
@@ -656,7 +663,7 @@ export const AssetPanel: React.FC<AssetPanelProps> = ({
                 ))}
               </div>
               <p className="text-[11px] text-slate-500">
-                共 14 大類、每類 20 個可商用原創向量圖案，拖曳至右側畫布或點擊加入中心。
+                共 17 大類、每類 20 個可商用原創向量圖案，拖曳至右側畫布或點擊加入中心。
               </p>
             </div>
 

@@ -79,10 +79,10 @@ const TUTORIAL_STEPS: TutorialStep[] = [
     id: 'library-size',
     number: '05',
     shortTitle: '圖案與尺寸',
-    title: '14 類可商用圖案庫與成品尺寸設定',
-    summary: `左側「圖案」分頁提供 14 大類共 280 款原創可商用圖案，亦可上傳自訂圖片一鍵轉外框；成品尺寸上限為 ${MAX_DIMENSION_MM} × ${MAX_DIMENSION_MM} mm。`,
+    title: '17 類可商用圖案庫與成品尺寸設定',
+    summary: `左側「圖案」分頁提供 17 大類共 340 款原創可商用圖案，亦可上傳自訂圖片一鍵轉外框；成品尺寸上限為 ${MAX_DIMENSION_MM} × ${MAX_DIMENSION_MM} mm。`,
     highlights: [
-      '包含花草、多肉植物、聖誕節、新年節慶、對話框、可愛動物等 14 類純向量圖案。',
+      '包含花草、多肉、節慶、可愛動物及運動球類／競技賽跑／獎盃裝備等 17 類純向量圖案。',
       `右側面板可自訂寬高（${MIN_DIMENSION_MM} ～ ${MAX_DIMENSION_MM} mm）或切換貝茲繪圖筆手動拉線。`,
     ],
     tip: '系統不強制限制圖案超出外框，方便設計者依需求保留特殊邊緣切割效果。',
@@ -609,7 +609,7 @@ function TutorialStageVisual({ stepIndex }: { stepIndex: number }) {
             <path d="M 130 192 L 135 202 L 146 203 L 138 210 L 140 220 L 130 215 L 120 220 L 122 210 L 114 203 L 125 202 Z" fill="none" stroke="#0F172A" strokeWidth="1.6" />
           </g>
 
-          <text x="100" y="264" textAnchor="middle" fontSize="8.5" fill="#64748B">每類 20 款 · 共 280 圖案</text>
+          <text x="100" y="264" textAnchor="middle" fontSize="8.5" fill="#64748B">每類 20 款 · 共 340 圖案</text>
           <text x="100" y="280" textAnchor="middle" fontSize="8.5" fill="#64748B">支援 SVG / PNG 匯入</text>
 
           {/* Middle Preview Canvas */}
@@ -1189,7 +1189,7 @@ function MobileTutorialStageVisual({ stepIndex }: { stepIndex: number }) {
 
             {/* Left Mobile Asset Drawer (開啟素材工具箱) */}
             <rect x="26" y="82" width="174" height="276" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
-            <text x="38" y="102" fontSize="9.8" fontWeight="700" fill="#0F172A">素材工具箱（14 類可商用）</text>
+            <text x="38" y="102" fontSize="9.8" fontWeight="700" fill="#0F172A">素材工具箱（17 類可商用）</text>
             <rect x="38" y="110" width="150" height="20" rx="5" fill="#F1F5F9" />
             <text x="113" y="123" textAnchor="middle" fontSize="8.2" fontWeight="600" fill="#1E293B">
               新年 · 對話框 · 可愛動物
@@ -1219,7 +1219,7 @@ function MobileTutorialStageVisual({ stepIndex }: { stepIndex: number }) {
               <path d="M 153 211 L 158 220 L 169 221 L 161 228 L 163 237 L 153 232 L 143 237 L 145 228 L 137 221 L 148 220 Z" fill="none" stroke="#0F172A" strokeWidth="1.6" />
             </g>
 
-            <text x="113" y="280" textAnchor="middle" fontSize="8.3" fill="#64748B">每類 20 款 · 共 280 圖案</text>
+            <text x="113" y="280" textAnchor="middle" fontSize="8.3" fill="#64748B">每類 20 款 · 共 340 圖案</text>
             <text x="113" y="298" textAnchor="middle" fontSize="8.3" fill="#64748B">支援 SVG / PNG 轉外框</text>
           </g>
         )}
@@ -1558,7 +1558,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ open, onClose }) => {
                   <div className="text-xs font-semibold text-slate-800">電腦版面板用法與常用快捷鍵</div>
                   <div className="mt-2 space-y-1.5 text-[11px] text-slate-600">
                     <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
-                      <span className="font-semibold text-blue-900">左側「素材工具箱」面板</span> · 選擇外框造型、開啟繪圖室手繪、瀏覽 14 類圖案庫（或上傳圖片）與新增文字
+                      <span className="font-semibold text-blue-900">左側「素材工具箱」面板</span> · 選擇外框造型、開啟繪圖室手繪、瀏覽 17 類圖案庫（或上傳圖片）與新增文字
                     </div>
                     <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
                       <span className="font-semibold text-blue-900">右側「屬性設定面板」</span> · 設定成品尺寸（10～100 mm）、調整文字大小／行距／字距、設定吊孔與圖層順序
@@ -1584,7 +1584,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ open, onClose }) => {
                   <div className="text-xs font-semibold text-slate-800">手機版按鈕與操作重點</div>
                   <div className="mt-2 space-y-1.5 text-[11px] text-slate-600">
                     <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
-                      <span className="font-semibold text-blue-900">左上「開啟素材工具箱」按鈕</span> · 開啟外框造型、14 類圖案庫、自訂圖案繪圖室與文字新增功能
+                      <span className="font-semibold text-blue-900">左上「開啟素材工具箱」按鈕</span> · 開啟外框造型、17 類圖案庫、自訂圖案繪圖室與文字新增功能
                     </div>
                     <div className="rounded-md border border-blue-100 bg-blue-50/70 px-2.5 py-1.5">
                       <span className="font-semibold text-blue-900">右上「開啟屬性設定面板」按鈕</span> · 調整成品尺寸、文字大小／行距／字距、吊孔座標與圖層順序

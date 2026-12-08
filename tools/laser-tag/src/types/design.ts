@@ -57,7 +57,10 @@ export type SymbolCategory =
   | 'christmas'
   | 'newyear'
   | 'speech-bubble'
-  | 'cute-animals';
+  | 'cute-animals'
+  | 'sports-balls'
+  | 'sports-action'
+  | 'sports-gear';
 
 export type BuiltinSymbolShape =
   // 幾何圖形 (20)
@@ -353,7 +356,70 @@ export type BuiltinSymbolShape =
   | 'ca-octopus'
   | 'ca-owl'
   | 'ca-alpaca'
-  | 'ca-paw';
+  | 'ca-paw'
+  // 運動球類與器材 (20)
+  | 'sp-football'
+  | 'sp-football-helmet'
+  | 'sp-football-tee'
+  | 'sp-goalpost'
+  | 'sp-baseball'
+  | 'sp-baseball-bat'
+  | 'sp-baseball-glove'
+  | 'sp-baseball-cap'
+  | 'sp-home-plate'
+  | 'sp-basketball'
+  | 'sp-basketball-hoop'
+  | 'sp-basketball-jersey'
+  | 'sp-soccer'
+  | 'sp-volleyball'
+  | 'sp-tennis-ball'
+  | 'sp-tennis-racket'
+  | 'sp-badminton'
+  | 'sp-pingpong'
+  | 'sp-bowling'
+  | 'sp-golf'
+  // 競技運動與賽跑 (20)
+  | 'sa-judo-throw'
+  | 'sa-judo-gi'
+  | 'sa-judo-belt'
+  | 'sa-karate-kick'
+  | 'sa-taekwondo'
+  | 'sa-runner-sprint'
+  | 'sa-runner-marathon'
+  | 'sa-hurdles'
+  | 'sa-relay-baton'
+  | 'sa-starting-block'
+  | 'sa-basketball-dunk'
+  | 'sa-baseball-batter'
+  | 'sa-baseball-pitcher'
+  | 'sa-football-pass'
+  | 'sa-football-run'
+  | 'sa-cycling'
+  | 'sa-swimming'
+  | 'sa-archery'
+  | 'sa-fencing'
+  | 'sa-weightlifting'
+  // 賽事獎盃與裝備 (20)
+  | 'sg-trophy'
+  | 'sg-medal-first'
+  | 'sg-podium'
+  | 'sg-stopwatch'
+  | 'sg-whistle'
+  | 'sg-finish-flag'
+  | 'sg-finish-ribbon'
+  | 'sg-running-shoe'
+  | 'sg-cleats'
+  | 'sg-sneaker-sole'
+  | 'sg-water-bottle'
+  | 'sg-dumbbell'
+  | 'sg-kettlebell'
+  | 'sg-barbell'
+  | 'sg-jump-rope'
+  | 'sg-scoreboard'
+  | 'sg-megaphone'
+  | 'sg-track-lane'
+  | 'sg-heart-pulse'
+  | 'sg-torch';
 
 export type SymbolShape = BuiltinSymbolShape | 'custom-svg';
 
@@ -486,4 +552,5 @@ export interface SvgExportOptions {
   engraveColor: string;
   cutStrokeWidthMm: number;
   includeBackgroundRef: boolean;
+  flattenSvgToPolylines?: boolean;
 }

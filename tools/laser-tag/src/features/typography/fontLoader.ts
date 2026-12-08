@@ -629,7 +629,7 @@ function isBBoxValid(bbox: { x1: number; y1: number; x2: number; y2: number }): 
 export function textToCenteredSvgPathLayers(
   chain: LoadedFontEntry[],
   textObj: TextObject
-): { layers: SvgPathLayer[]; width: number; height: number } | null {
+): { layers: SvgPathLayer[]; glyphLayers: SvgPathLayer[]; width: number; height: number } | null {
   if (chain.length === 0) return null;
 
   try {
@@ -665,6 +665,7 @@ export function textToCenteredSvgPathLayers(
 
     const nativeBoldPath = new opentype.Path();
     const syntheticBoldPath = new opentype.Path();
+    const glyphLayers: SvgPathLayer[] = [];
 
     lineRuns.forEach((runs, lineIdx) => {
       const lw = lineWidths[lineIdx];
@@ -692,8 +693,8 @@ export function textToCenteredSvgPathLayers(
         const scale = fontSize / (font.unitsPerEm || 1000);
         const glyphs = font.stringToGlyphs(run.text);
         const applySyntheticItalic = textObj.italic && !run.entry.hasNativeItalic;
-        const targetPath =
-          textObj.bold && !run.entry.hasNativeBold ? syntheticBoldPath : nativeBoldPath;
+        const isSyntheticBold = Boolean(textObj.bold && !run.entry.hasNativeBold);
+        const targetPath = isSyntheticBold ? syntheticBoldPath : nativeBoldPath;
 
         for (let i = 0; i < glyphs.length; i++) {
           const g = glyphs[i];
@@ -713,6 +714,11 @@ export function textToCenteredSvgPathLayers(
             const gPath = g.getPath(cursorX, baselineY, fontSize);
             if (applySyntheticItalic) {
               shearPathAroundBaseline(gPath, baselineY, SYNTHETIC_ITALIC_SLANT);
+            }
+            ensureClosedSubpaths(gPath);
+            const gD = gPath.toPathData(3);
+            if (gD && gD.trim().length > 0) {
+              glyphLayers.push({ d: gD, syntheticBold: isSyntheticBold });
             }
             targetPath.extend(gPath);
           }
@@ -765,6 +771,7 @@ export function textToCenteredSvgPathLayers(
 
     return {
       layers,
+      glyphLayers: glyphLayers.length > 0 ? glyphLayers : layers,
       width: Math.max(0.5, maxX - minX),
       height: Math.max(0.5, maxY - minY),
     };

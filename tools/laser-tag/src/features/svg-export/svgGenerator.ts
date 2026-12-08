@@ -1,7 +1,8 @@
 import { getFrameDefinition } from '../../data/frames';
-import { getSymbolDefinition, type SymbolPrimitive } from '../../data/symbols';
+import { getSymbolDefinition } from '../../data/symbols';
 import type {
   KeychainProject,
+  LayerKind,
   SvgExportOptions,
   SymbolObject,
   TextObject,
@@ -14,8 +15,24 @@ import {
   textToCenteredSvgPathLayers,
 } from '../typography/fontLoader';
 import { validateProject } from '../dimensions/validation';
+import {
+  IDENTITY_MATRIX,
+  ellipseToPathData,
+  flattenSvgMarkupToPaths,
+  multiplyMatrices,
+  normalizeAndTransformPath,
+  pathDataToPolylines,
+  polylinesToSvgPathData,
+  primitiveToPathData,
+  rotateMatrix,
+  scaleMatrix,
+  translateMatrix,
+} from './svgPathNormalizer';
 
-const fmt = (n: number) => Number(n.toFixed(3));
+const fmt = (n: number) => {
+  const rounded = Number(n.toFixed(3));
+  return Object.is(rounded, -0) ? 0 : rounded;
+};
 
 function escapeXml(str: string): string {
   return str
@@ -26,60 +43,100 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&apos;');
 }
 
-function renderSymbolPrimitiveToSvg(
-  prim: SymbolPrimitive,
-  obj: SymbolObject,
-  engraveColor: string
-): string {
-  // Symbol lives in 0..100 space, scaled to obj.width x obj.height.
-  // Compute stroke-width in normalized 0..100 space so physical stroke matches obj.strokeWidth mm.
-  const avgScale = (obj.width + obj.height) / 200;
-  const strokeInNorm = fmt(obj.strokeWidth / Math.max(avgScale, 0.01));
-
-  const useFill = prim.forceFill ? true : prim.forceStroke ? false : obj.filled;
-  const fillAttr = useFill ? engraveColor : 'none';
-  const strokeAttr = useFill ? 'none' : engraveColor;
-  const strokeWidthAttr = useFill ? '0' : `${strokeInNorm}`;
-
-  const attrsStr = Object.entries(prim.attrs)
-    .map(([k, v]) => `${k}="${v}"`)
-    .join(' ');
-
-  return `      <${prim.tag} ${attrsStr} fill="${fillAttr}" stroke="${strokeAttr}" stroke-width="${strokeWidthAttr}" stroke-linecap="round" stroke-linejoin="round" />`;
+function sanitizeAsciiId(raw: string, fallback: string): string {
+  const cleaned = raw.replace(/[^A-Za-z0-9_-]/g, '_');
+  if (!cleaned) return fallback;
+  return /^[A-Za-z_]/.test(cleaned) ? cleaned : `id_${cleaned}`;
 }
 
-function symbolObjectToSvgGroup(obj: SymbolObject, engraveColor: string): string {
+export interface VectorPathItem {
+  id: string;
+  layer: LayerKind;
+  d: string;
+  fill: string;
+  stroke: string;
+  strokeWidth?: number;
+  fillRule?: string;
+}
+
+export interface KeychainVectorCollection {
+  paths: VectorPathItem[];
+  fallbackTexts: string[];
+  validationErrors: string[];
+  textReport: TextPathReportItem[];
+  allTextsPathConverted: boolean;
+}
+
+function collectSymbolVectorItems(obj: SymbolObject, engraveColor: string): VectorPathItem[] {
+  const baseId = sanitizeAsciiId(obj.id, 'symbol');
+
   if (obj.shape === 'custom-svg' && obj.customSvg) {
     const [vx, vy, vw, vh] = obj.customSvg.viewBox;
-    const sx = fmt(obj.width / Math.max(vw, 0.01));
-    const sy = fmt(obj.height / Math.max(vh, 0.01));
-    const cx = fmt(vx + vw / 2);
-    const cy = fmt(vy + vh / 2);
-    const transform = `translate(${fmt(obj.x)}, ${fmt(obj.y)}) rotate(${fmt(obj.rotation)}) scale(${sx}, ${sy}) translate(${-cx}, ${-cy})`;
-    const coloredInner = obj.customSvg.innerSvg.replace(/currentColor/g, engraveColor);
-    return `    <g id="${escapeXml(obj.id)}" data-symbol="${escapeXml(obj.customSvg.name)}" transform="${transform}" color="${engraveColor}">\n      ${coloredInner}\n    </g>`;
+    const sx = obj.width / Math.max(vw, 0.01);
+    const sy = obj.height / Math.max(vh, 0.01);
+    const cx = vx + vw / 2;
+    const cy = vy + vh / 2;
+    const rootMatrix = multiplyMatrices(
+      translateMatrix(obj.x, obj.y),
+      multiplyMatrices(
+        rotateMatrix(obj.rotation),
+        multiplyMatrices(scaleMatrix(sx, sy), translateMatrix(-cx, -cy))
+      )
+    );
+
+    const flattened = flattenSvgMarkupToPaths(obj.customSvg.innerSvg, rootMatrix, engraveColor);
+    return flattened.map((item, idx) => ({
+      id: flattened.length === 1 ? baseId : `${baseId}-${idx + 1}`,
+      layer: 'ENGRAVE',
+      d: item.d,
+      fill: item.fill,
+      stroke: item.stroke,
+      strokeWidth: item.strokeWidth,
+      fillRule: item.fillRule,
+    }));
   }
 
   const def = getSymbolDefinition(obj.shape);
-  const sx = fmt(obj.width / 100);
-  const sy = fmt(obj.height / 100);
-  const transform = `translate(${fmt(obj.x)}, ${fmt(obj.y)}) rotate(${fmt(obj.rotation)}) scale(${sx}, ${sy}) translate(-50, -50)`;
-  const children = def.primitives
-    .map((p) => renderSymbolPrimitiveToSvg(p, obj, engraveColor))
-    .join('\n');
+  const sx = obj.width / 100;
+  const sy = obj.height / 100;
+  const rootMatrix = multiplyMatrices(
+    translateMatrix(obj.x, obj.y),
+    multiplyMatrices(
+      rotateMatrix(obj.rotation),
+      multiplyMatrices(scaleMatrix(sx, sy), translateMatrix(-50, -50))
+    )
+  );
 
-  return `    <g id="${escapeXml(obj.id)}" data-symbol="${escapeXml(obj.shape)}" transform="${transform}">\n${children}\n    </g>`;
+  const out: VectorPathItem[] = [];
+  def.primitives.forEach((prim, idx) => {
+    const d = primitiveToPathData(prim.tag, prim.attrs, rootMatrix);
+    if (!d) return;
+
+    const useFill = prim.forceFill ? true : prim.forceStroke ? false : obj.filled;
+    out.push({
+      id: def.primitives.length === 1 ? baseId : `${baseId}-${idx + 1}`,
+      layer: 'ENGRAVE',
+      d,
+      fill: useFill ? engraveColor : 'none',
+      stroke: useFill ? 'none' : engraveColor,
+      strokeWidth: useFill ? undefined : Math.max(0.05, obj.strokeWidth),
+    });
+  });
+
+  return out;
 }
 
-async function textObjectToSvgElement(
+async function collectTextVectorItems(
   obj: TextObject,
   options: SvgExportOptions
-): Promise<{ svg: string; convertedToPath: boolean; warning?: string }> {
+): Promise<{ paths: VectorPathItem[]; fallbackSvg?: string; convertedToPath: boolean }> {
   const fontOpt = getFontOption(obj.fontId);
+  const baseId = sanitizeAsciiId(obj.id, 'text');
   const fillAttr = obj.filled ? options.engraveColor : 'none';
   const strokeAttr = obj.filled ? 'none' : options.engraveColor;
-  const strokeWidthAttr = obj.filled ? '' : ` stroke-width="${fmt(obj.strokeWidth)}"`;
-  const transform = `translate(${fmt(obj.x)}, ${fmt(obj.y)}) rotate(${fmt(obj.rotation)})`;
+  const strokeWidthAttr = obj.filled
+    ? ''
+    : ` stroke-width="${fmt(Math.max(0.05, obj.strokeWidth))}"`;
 
   if (options.convertTextToPath) {
     const { chain, missingChars } = await loadTextFontChain(
@@ -90,26 +147,35 @@ async function textObjectToSvgElement(
     );
     if (chain.length > 0 && missingChars.length === 0) {
       const pathRes = textToCenteredSvgPathLayers(chain, obj);
-      if (pathRes && pathRes.layers.length > 0) {
-        const pathsMarkup = pathRes.layers
-          .map((layer) => {
-            const useSyntheticBold = layer.syntheticBold;
-            const pathStrokeAttr = useSyntheticBold
-              ? options.engraveColor
-              : strokeAttr;
-            const boldExtra = useSyntheticBold ? Math.max(0.14, obj.fontSize * 0.045) : 0;
-            const pathStrokeWidthAttr =
-              useSyntheticBold || !obj.filled
-                ? ` stroke-width="${fmt(Math.max(boldExtra, (obj.filled ? 0 : obj.strokeWidth) + boldExtra * 0.65))}" stroke-linejoin="round" stroke-linecap="round"`
-                : '';
-            return `      <path d="${layer.d}" fill="${fillAttr}" stroke="${pathStrokeAttr}"${pathStrokeWidthAttr} />`;
-          })
-          .join('\n');
+      const sourceLayers = pathRes?.glyphLayers?.length ? pathRes.glyphLayers : pathRes?.layers;
+      if (sourceLayers && sourceLayers.length > 0) {
+        const textMatrix = multiplyMatrices(
+          translateMatrix(obj.x, obj.y),
+          rotateMatrix(obj.rotation)
+        );
+        const paths: VectorPathItem[] = [];
 
-        return {
-          convertedToPath: true,
-          svg: `    <g id="${escapeXml(obj.id)}" data-text="${escapeXml(obj.content)}" transform="${transform}">\n${pathsMarkup}\n    </g>`,
-        };
+        sourceLayers.forEach((layer, idx) => {
+          const worldD = normalizeAndTransformPath(layer.d, textMatrix);
+          if (!worldD) return;
+          const useSyntheticBold = layer.syntheticBold;
+          const boldExtra = useSyntheticBold ? Math.max(0.14, obj.fontSize * 0.045) : 0;
+          const hasStroke = useSyntheticBold || !obj.filled;
+          paths.push({
+            id: sourceLayers.length === 1 ? baseId : `${baseId}-${idx + 1}`,
+            layer: 'ENGRAVE',
+            d: worldD,
+            fill: fillAttr,
+            stroke: useSyntheticBold ? options.engraveColor : strokeAttr,
+            strokeWidth: hasStroke
+              ? Math.max(0.05, Math.max(boldExtra, (obj.filled ? 0 : obj.strokeWidth) + boldExtra * 0.65))
+              : undefined,
+          });
+        });
+
+        if (paths.length > 0) {
+          return { paths, convertedToPath: true };
+        }
       }
     }
   }
@@ -124,6 +190,7 @@ async function textObjectToSvgElement(
   const anchor = obj.align === 'left' ? 'start' : obj.align === 'right' ? 'end' : 'middle';
   const weightAttr = obj.bold ? ' font-weight="700"' : ' font-weight="400"';
   const styleAttr = obj.italic ? ' font-style="italic"' : '';
+  const transform = `translate(${fmt(obj.x)}, ${fmt(obj.y)}) rotate(${fmt(obj.rotation)})`;
 
   const tspans = lines
     .map((line, i) => {
@@ -133,8 +200,81 @@ async function textObjectToSvgElement(
     .join('');
 
   return {
+    paths: [],
     convertedToPath: false,
-    svg: `    <text id="${escapeXml(obj.id)}" transform="${transform}" font-family="${escapeXml(fontOpt.cssFamily)}" font-size="${fmt(obj.fontSize)}"${letterSpacingAttr}${weightAttr}${styleAttr} text-anchor="${anchor}" fill="${fillAttr}" stroke="${strokeAttr}"${strokeWidthAttr}>${tspans}</text>`,
+    fallbackSvg: `  <text id="${baseId}" transform="${transform}" font-family="${escapeXml(fontOpt.cssFamily)}" font-size="${fmt(obj.fontSize)}"${letterSpacingAttr}${weightAttr}${styleAttr} text-anchor="${anchor}" fill="${fillAttr}" stroke="${strokeAttr}"${strokeWidthAttr}>${tspans}</text>`,
+  };
+}
+
+export async function collectKeychainVectorShapes(
+  project: KeychainProject,
+  options: SvgExportOptions
+): Promise<KeychainVectorCollection> {
+  const issues = validateProject(project);
+  const blockingErrors = issues
+    .filter((i) => i.severity === 'error')
+    .map((i) => i.message);
+
+  const texts = project.objects.filter((o): o is TextObject => o.type === 'text');
+  const textReport = await analyzeTextObjectsForPathExport(texts);
+
+  const paths: VectorPathItem[] = [];
+  const fallbackTexts: string[] = [];
+  let allTextsPathConverted = true;
+
+  for (const obj of project.objects) {
+    if (obj.type === 'symbol') {
+      paths.push(...collectSymbolVectorItems(obj, options.engraveColor));
+    } else if (obj.content.trim().length > 0) {
+      const res = await collectTextVectorItems(obj, options);
+      if (!res.convertedToPath) {
+        allTextsPathConverted = false;
+      }
+      paths.push(...res.paths);
+      if (res.fallbackSvg) {
+        fallbackTexts.push(res.fallbackSvg);
+      }
+    }
+  }
+
+  const cutStroke = fmt(Math.max(0.05, options.cutStrokeWidthMm));
+
+  if (project.hole.enabled) {
+    const holeRadius = Math.max(0.1, project.hole.diameter / 2);
+    const holePath = ellipseToPathData(project.hole.x, project.hole.y, holeRadius, holeRadius);
+    paths.push({
+      id: 'keychain-hole',
+      layer: 'HOLE',
+      d: holePath,
+      fill: 'none',
+      stroke: options.holeColor,
+      strokeWidth: cutStroke,
+    });
+  }
+
+  const frameDef = getFrameDefinition(project.frame.type);
+  const rawFramePath = frameDef.getPath(
+    project.width,
+    project.height,
+    project.frame.cornerRadius,
+    project.frame.customBezierPoints
+  );
+  const framePath = normalizeAndTransformPath(rawFramePath, IDENTITY_MATRIX);
+  paths.push({
+    id: 'frame-outline',
+    layer: 'CUT',
+    d: framePath,
+    fill: 'none',
+    stroke: options.cutColor,
+    strokeWidth: cutStroke,
+  });
+
+  return {
+    paths,
+    fallbackTexts,
+    validationErrors: blockingErrors,
+    textReport,
+    allTextsPathConverted,
   };
 }
 
@@ -149,60 +289,57 @@ export async function generateKeychainSvg(
   project: KeychainProject,
   options: SvgExportOptions
 ): Promise<GeneratedSvgResult> {
-  const issues = validateProject(project);
-  const blockingErrors = issues
-    .filter((i) => i.severity === 'error')
-    .map((i) => i.message);
+  const collection = await collectKeychainVectorShapes(project, options);
+  const flattenPolylines = Boolean(options.flattenSvgToPolylines);
+  const cutStroke = fmt(Math.max(0.05, options.cutStrokeWidthMm));
 
-  const texts = project.objects.filter((o): o is TextObject => o.type === 'text');
-  const textReport = await analyzeTextObjectsForPathExport(texts);
+  const pathElements = collection.paths
+    .map((item) => {
+      const d = flattenPolylines
+        ? polylinesToSvgPathData(pathDataToPolylines(item.d, 0.03))
+        : item.d;
+      if (!d) return '';
 
-  const frameDef = getFrameDefinition(project.frame.type);
-  const framePath = frameDef.getPath(
-    project.width,
-    project.height,
-    project.frame.cornerRadius,
-    project.frame.customBezierPoints
-  );
-
-  const engraveElements: string[] = [];
-  let allTextsPathConverted = true;
-
-  for (const obj of project.objects) {
-    if (obj.type === 'symbol') {
-      engraveElements.push(symbolObjectToSvgGroup(obj, options.engraveColor));
-    } else if (obj.content.trim().length > 0) {
-      const res = await textObjectToSvgElement(obj, options);
-      if (!res.convertedToPath) {
-        allTextsPathConverted = false;
+      if (flattenPolylines) {
+        const strokeColor =
+          item.stroke !== 'none'
+            ? item.stroke
+            : item.fill !== 'none'
+            ? item.fill
+            : options.engraveColor;
+        const sw = item.strokeWidth ?? cutStroke;
+        return `  <path id="${item.id}" d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${fmt(sw)}" />`;
       }
-      engraveElements.push(res.svg);
-    }
-  }
 
-  const holeGroup = project.hole.enabled
-    ? `  <g id="HOLE" data-layer="HOLE" fill="none" stroke="${options.holeColor}" stroke-width="${fmt(options.cutStrokeWidthMm)}">\n    <circle cx="${fmt(project.hole.x)}" cy="${fmt(project.hole.y)}" r="${fmt(project.hole.diameter / 2)}" />\n  </g>`
-    : `  <g id="HOLE" data-layer="HOLE"></g>`;
+      const attrs: string[] = [`id="${item.id}"`, `d="${d}"`, `fill="${item.fill}"`];
+      if (item.fill !== 'none' && item.fillRule) {
+        attrs.push(`fill-rule="${escapeXml(item.fillRule)}"`);
+      }
+      if (item.stroke !== 'none') {
+        attrs.push(`stroke="${item.stroke}"`);
+        attrs.push(`stroke-width="${fmt(item.strokeWidth ?? cutStroke)}"`);
+        attrs.push(`stroke-linecap="round"`, `stroke-linejoin="round"`);
+      }
+      return `  <path ${attrs.join(' ')} />`;
+    })
+    .filter(Boolean);
 
-  const svgString = [
+  // Flat, ungrouped SVG 1.1 with Windows CRLF for maximum AutoLaser compatibility
+  const lines: string[] = [
     `<?xml version="1.0" encoding="UTF-8"?>`,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(project.width)}mm" height="${fmt(project.height)}mm" viewBox="0 0 ${fmt(project.width)} ${fmt(project.height)}">`,
-    `  <!-- Keychain Designer Studio | 1 unit = 1 mm | Layers: CUT, HOLE, ENGRAVE -->`,
-    `  <g id="ENGRAVE" data-layer="ENGRAVE">`,
-    ...engraveElements,
-    `  </g>`,
-    holeGroup,
-    `  <g id="CUT" data-layer="CUT" fill="none" stroke="${options.cutColor}" stroke-width="${fmt(options.cutStrokeWidthMm)}">`,
-    `    <path id="frame-outline" d="${framePath}" />`,
-    `  </g>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="${fmt(project.width)}mm" height="${fmt(project.height)}mm" viewBox="0 0 ${fmt(project.width)} ${fmt(project.height)}">`,
+    ...pathElements,
+    ...collection.fallbackTexts,
     `</svg>`,
-  ].join('\n');
+  ];
+
+  const svgString = lines.join('\r\n') + '\r\n';
 
   return {
     svgString,
-    validationErrors: blockingErrors,
-    textReport,
-    allTextsPathConverted,
+    validationErrors: collection.validationErrors,
+    textReport: collection.textReport,
+    allTextsPathConverted: collection.allTextsPathConverted,
   };
 }
 

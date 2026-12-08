@@ -21,6 +21,10 @@ import {
   triggerSvgDownload,
   type GeneratedSvgResult,
 } from '../../features/svg-export/svgGenerator';
+import {
+  generateKeychainDxf,
+  triggerDxfDownload,
+} from '../../features/svg-export/dxfGenerator';
 import type { KeychainProject, SvgExportOptions } from '../../types/design';
 
 interface ExportModalProps {
@@ -49,6 +53,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     engraveColor: DEFAULT_SVG_ENGRAVE_COLOR,
     cutStrokeWidthMm: DEFAULT_SVG_CUT_STROKE_MM,
     includeBackgroundRef: false,
+    flattenSvgToPolylines: false,
   });
 
   const [result, setResult] = useState<GeneratedSvgResult | null>(null);
@@ -102,6 +107,25 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       onClose();
     } catch {
       setExportErr('下載 SVG 檔案失敗，請稍後再試。');
+    }
+  };
+
+  const handleDownloadDxf = async () => {
+    setExportErr(null);
+    try {
+      const freshDxf = await generateKeychainDxf(project, options);
+      if (freshDxf.validationErrors.length > 0) {
+        setExportErr('目前設計仍有邊界或尺寸錯誤，無法匯出。請先修正問題。');
+        return;
+      }
+      triggerDxfDownload(freshDxf.dxfString, project.projectName);
+      const safeName =
+        project.projectName.trim().replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, '-') ||
+        'keychain-design';
+      onExportSuccess(`${safeName}.dxf`);
+      onClose();
+    } catch {
+      setExportErr('下載 DXF 檔案失敗，請稍後再試。');
     }
   };
 
@@ -238,6 +262,23 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               </button>
             </div>
 
+            <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                checked={Boolean(options.flattenSvgToPolylines)}
+                onChange={(e) =>
+                  setOptions((o) => ({ ...o, flattenSvgToPolylines: e.target.checked }))
+                }
+                className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
+              />
+              <span>
+                <strong className="font-semibold text-slate-900">舊版 SVG 純折線模式（展開貝茲曲線與填色）</strong>
+                <span className="mt-0.5 block text-[11px] text-slate-500">
+                  若較舊版本 AutoLaser / 雷切軟體仍不支援 SVG 貝茲曲線或填色，可勾選此項或直接改下載下方 DXF 格式。
+                </span>
+              </span>
+            </label>
+
             {isGenerating && (
               <p className="mt-3 text-xs font-medium text-blue-700">
                 正在載入向量字型並準備 SVG 路徑資料...
@@ -304,7 +345,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <section className="rounded-xl border border-slate-200 p-4">
             <h3 className="text-xs font-semibold text-slate-800">3. 圖層顏色與切割線寬</h3>
             <p className="mt-1 text-[11px] text-slate-500">
-              已分層輸出 <code className="font-mono">CUT</code>、<code className="font-mono">HOLE</code>、<code className="font-mono">ENGRAVE</code> 群組；可依您的雷射加工軟體習慣調整顏色與線寬。
+              已完全打散群組並以顏色區分 <code className="font-mono">CUT</code>、<code className="font-mono">HOLE</code>、<code className="font-mono">ENGRAVE</code> 圖層，相容 AutoLaser 等雷射加工軟體。
             </p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <label className="flex flex-col gap-1 text-xs text-slate-600">
@@ -402,13 +443,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           )}
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             取消
+          </button>
+          <button
+            type="button"
+            disabled={hasBlockingErrors || isGenerating}
+            onClick={handleDownloadDxf}
+            className="inline-flex items-center gap-2 rounded-lg border border-blue-600 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-900 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+          >
+            <Download className="h-4 w-4" />
+            下載 DXF（AutoLaser 推薦）
           </button>
           <button
             type="button"
