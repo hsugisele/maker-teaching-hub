@@ -28,6 +28,11 @@ import {
   scaleMatrix,
   translateMatrix,
 } from './svgPathNormalizer';
+import {
+  convertVectorItemsToOutlines,
+  type OutlineResultPath,
+  type OutlineSourceItem,
+} from './outlineConverter';
 
 const fmt = (n: number) => {
   const rounded = Number(n.toFixed(3));
@@ -67,8 +72,40 @@ export interface KeychainVectorCollection {
   allTextsPathConverted: boolean;
 }
 
-function collectSymbolVectorItems(obj: SymbolObject, engraveColor: string): VectorPathItem[] {
+const symbolOutlineCache = new Map<string, OutlineResultPath[]>();
+
+function hashString(str: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+function getCachedOutlines(key: string, compute: () => OutlineResultPath[]): OutlineResultPath[] {
+  const hit = symbolOutlineCache.get(key);
+  if (hit) {
+    symbolOutlineCache.delete(key);
+    symbolOutlineCache.set(key, hit);
+    return hit;
+  }
+  const result = compute();
+  if (symbolOutlineCache.size >= 240) {
+    const oldest = symbolOutlineCache.keys().next().value;
+    if (oldest !== undefined) symbolOutlineCache.delete(oldest);
+  }
+  symbolOutlineCache.set(key, result);
+  return result;
+}
+
+function collectSymbolVectorItems(
+  obj: SymbolObject,
+  engraveColor: string,
+  convertToOutline: boolean
+): VectorPathItem[] {
   const baseId = sanitizeAsciiId(obj.id, 'symbol');
+  const worldMatrix = multiplyMatrices(translateMatrix(obj.x, obj.y), rotateMatrix(obj.rotation));
 
   if (obj.shape === 'custom-svg' && obj.customSvg) {
     const [vx, vy, vw, vh] = obj.customSvg.viewBox;
@@ -76,50 +113,118 @@ function collectSymbolVectorItems(obj: SymbolObject, engraveColor: string): Vect
     const sy = obj.height / Math.max(vh, 0.01);
     const cx = vx + vw / 2;
     const cy = vy + vh / 2;
-    const rootMatrix = multiplyMatrices(
-      translateMatrix(obj.x, obj.y),
-      multiplyMatrices(
-        rotateMatrix(obj.rotation),
-        multiplyMatrices(scaleMatrix(sx, sy), translateMatrix(-cx, -cy))
-      )
+    const localCenteredMatrix = multiplyMatrices(scaleMatrix(sx, sy), translateMatrix(-cx, -cy));
+    const localFlattened = flattenSvgMarkupToPaths(
+      obj.customSvg.innerSvg,
+      localCenteredMatrix,
+      engraveColor
     );
 
-    const flattened = flattenSvgMarkupToPaths(obj.customSvg.innerSvg, rootMatrix, engraveColor);
-    return flattened.map((item, idx) => ({
-      id: flattened.length === 1 ? baseId : `${baseId}-${idx + 1}`,
-      layer: 'ENGRAVE',
-      d: item.d,
-      fill: item.fill,
-      stroke: item.stroke,
-      strokeWidth: item.strokeWidth,
-      fillRule: item.fillRule,
-    }));
+    if (convertToOutline) {
+      const cacheKey = `custom:${obj.customSvg.assetId}:${fmt(obj.width)}x${fmt(obj.height)}:${hashString(obj.customSvg.innerSvg)}`;
+      const localOutlines = getCachedOutlines(cacheKey, () => {
+        const sources: OutlineSourceItem[] = localFlattened.map((item) => ({
+          d: item.d,
+          fill: item.fill,
+          stroke: item.stroke,
+          strokeWidth: item.strokeWidth,
+          fillRule: item.fillRule,
+          lineCap: item.lineCap ?? 'round',
+          lineJoin: item.lineJoin ?? 'round',
+        }));
+        return convertVectorItemsToOutlines(sources, IDENTITY_MATRIX, 0.02);
+      });
+
+      if (localOutlines.length > 0) {
+        return localOutlines
+          .map((item, idx) => {
+            const worldD = normalizeAndTransformPath(item.d, worldMatrix);
+            if (!worldD) return null;
+            return {
+              id: localOutlines.length === 1 ? baseId : `${baseId}-${idx + 1}`,
+              layer: 'ENGRAVE' as const,
+              d: worldD,
+              fill: engraveColor,
+              stroke: 'none',
+              fillRule: item.hasHoles ? 'evenodd' : undefined,
+            };
+          })
+          .filter((x): x is NonNullable<typeof x> => x !== null);
+      }
+    }
+
+    return localFlattened
+      .map((item, idx) => {
+        const worldD = normalizeAndTransformPath(item.d, worldMatrix);
+        if (!worldD) return null;
+        return {
+          id: localFlattened.length === 1 ? baseId : `${baseId}-${idx + 1}`,
+          layer: 'ENGRAVE' as const,
+          d: worldD,
+          fill: item.fill,
+          stroke: item.stroke,
+          strokeWidth: item.strokeWidth,
+          fillRule: item.fillRule,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
   }
 
   const def = getSymbolDefinition(obj.shape);
   const sx = obj.width / 100;
   const sy = obj.height / 100;
-  const rootMatrix = multiplyMatrices(
-    translateMatrix(obj.x, obj.y),
-    multiplyMatrices(
-      rotateMatrix(obj.rotation),
-      multiplyMatrices(scaleMatrix(sx, sy), translateMatrix(-50, -50))
-    )
-  );
+  const localCenteredMatrix = multiplyMatrices(scaleMatrix(sx, sy), translateMatrix(-50, -50));
 
-  const out: VectorPathItem[] = [];
-  def.primitives.forEach((prim, idx) => {
-    const d = primitiveToPathData(prim.tag, prim.attrs, rootMatrix);
+  const localSources: OutlineSourceItem[] = [];
+  def.primitives.forEach((prim) => {
+    const d = primitiveToPathData(prim.tag, prim.attrs, localCenteredMatrix);
     if (!d) return;
-
     const useFill = prim.forceFill ? true : prim.forceStroke ? false : obj.filled;
-    out.push({
-      id: def.primitives.length === 1 ? baseId : `${baseId}-${idx + 1}`,
-      layer: 'ENGRAVE',
+    localSources.push({
       d,
       fill: useFill ? engraveColor : 'none',
       stroke: useFill ? 'none' : engraveColor,
       strokeWidth: useFill ? undefined : Math.max(0.05, obj.strokeWidth),
+      lineCap: 'round',
+      lineJoin: 'round',
+    });
+  });
+
+  if (convertToOutline && localSources.length > 0) {
+    const cacheKey = `sym:${obj.shape}:${fmt(obj.width)}x${fmt(obj.height)}:sw${fmt(obj.strokeWidth)}:f${obj.filled ? 1 : 0}`;
+    const localOutlines = getCachedOutlines(cacheKey, () =>
+      convertVectorItemsToOutlines(localSources, IDENTITY_MATRIX, 0.02)
+    );
+
+    if (localOutlines.length > 0) {
+      return localOutlines
+        .map((item, idx) => {
+          const worldD = normalizeAndTransformPath(item.d, worldMatrix);
+          if (!worldD) return null;
+          return {
+            id: localOutlines.length === 1 ? baseId : `${baseId}-${idx + 1}`,
+            layer: 'ENGRAVE' as const,
+            d: worldD,
+            fill: engraveColor,
+            stroke: 'none',
+            fillRule: item.hasHoles ? 'evenodd' : undefined,
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+    }
+  }
+
+  const out: VectorPathItem[] = [];
+  localSources.forEach((src, idx) => {
+    const worldD = normalizeAndTransformPath(src.d, worldMatrix);
+    if (!worldD) return;
+    out.push({
+      id: localSources.length === 1 ? baseId : `${baseId}-${idx + 1}`,
+      layer: 'ENGRAVE',
+      d: worldD,
+      fill: src.fill,
+      stroke: src.stroke,
+      strokeWidth: src.strokeWidth,
     });
   });
 
@@ -137,6 +242,7 @@ async function collectTextVectorItems(
   const strokeWidthAttr = obj.filled
     ? ''
     : ` stroke-width="${fmt(Math.max(0.05, obj.strokeWidth))}"`;
+  const convertToOutline = options.convertSymbolsToOutline ?? true;
 
   if (options.convertTextToPath) {
     const { chain, missingChars } = await loadTextFontChain(
@@ -161,15 +267,50 @@ async function collectTextVectorItems(
           const useSyntheticBold = layer.syntheticBold;
           const boldExtra = useSyntheticBold ? Math.max(0.14, obj.fontSize * 0.045) : 0;
           const hasStroke = useSyntheticBold || !obj.filled;
+          const effectiveSw = hasStroke
+            ? Math.max(0.05, Math.max(boldExtra, (obj.filled ? 0 : obj.strokeWidth) + boldExtra * 0.65))
+            : undefined;
+
+          if (convertToOutline && hasStroke && effectiveSw) {
+            const outlines = convertVectorItemsToOutlines(
+              [
+                {
+                  d: worldD,
+                  fill: fillAttr,
+                  stroke: options.engraveColor,
+                  strokeWidth: effectiveSw,
+                  lineCap: 'round',
+                  lineJoin: 'round',
+                },
+              ],
+              IDENTITY_MATRIX,
+              0.02
+            );
+            if (outlines.length > 0) {
+              outlines.forEach((oItem, oIdx) => {
+                paths.push({
+                  id:
+                    sourceLayers.length === 1 && outlines.length === 1
+                      ? baseId
+                      : `${baseId}-${idx + 1}${outlines.length > 1 ? `-${oIdx + 1}` : ''}`,
+                  layer: 'ENGRAVE',
+                  d: oItem.d,
+                  fill: options.engraveColor,
+                  stroke: 'none',
+                  fillRule: oItem.hasHoles ? 'evenodd' : undefined,
+                });
+              });
+              return;
+            }
+          }
+
           paths.push({
             id: sourceLayers.length === 1 ? baseId : `${baseId}-${idx + 1}`,
             layer: 'ENGRAVE',
             d: worldD,
             fill: fillAttr,
             stroke: useSyntheticBold ? options.engraveColor : strokeAttr,
-            strokeWidth: hasStroke
-              ? Math.max(0.05, Math.max(boldExtra, (obj.filled ? 0 : obj.strokeWidth) + boldExtra * 0.65))
-              : undefined,
+            strokeWidth: effectiveSw,
           });
         });
 
@@ -221,10 +362,11 @@ export async function collectKeychainVectorShapes(
   const paths: VectorPathItem[] = [];
   const fallbackTexts: string[] = [];
   let allTextsPathConverted = true;
+  const convertSymbolsToOutline = options.convertSymbolsToOutline ?? true;
 
   for (const obj of project.objects) {
     if (obj.type === 'symbol') {
-      paths.push(...collectSymbolVectorItems(obj, options.engraveColor));
+      paths.push(...collectSymbolVectorItems(obj, options.engraveColor, convertSymbolsToOutline));
     } else if (obj.content.trim().length > 0) {
       const res = await collectTextVectorItems(obj, options);
       if (!res.convertedToPath) {

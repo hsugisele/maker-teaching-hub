@@ -518,6 +518,8 @@ interface FlattenedXmlPath {
   stroke: string;
   strokeWidth?: number;
   fillRule?: string;
+  lineCap?: 'round' | 'butt' | 'square';
+  lineJoin?: 'round' | 'miter' | 'bevel';
 }
 
 function parseAttributes(attrText: string): Record<string, string> {
@@ -536,6 +538,8 @@ interface InheritedStyle {
   stroke: string;
   strokeWidth?: number;
   fillRule?: string;
+  lineCap?: 'round' | 'butt' | 'square';
+  lineJoin?: 'round' | 'miter' | 'bevel';
 }
 
 /**
@@ -604,6 +608,12 @@ export function flattenSvgMarkupToPaths(
     const swAttr = styleProps['stroke-width'] ?? attrs['stroke-width'];
     const rawSw = swAttr ? Number.parseFloat(swAttr) : parent.strokeWidth;
     const fillRule = styleProps['fill-rule'] ?? attrs['fill-rule'] ?? parent.fillRule;
+    const rawCap = (styleProps['stroke-linecap'] ?? attrs['stroke-linecap'])?.toLowerCase();
+    const lineCap: 'round' | 'butt' | 'square' | undefined =
+      rawCap === 'round' || rawCap === 'butt' || rawCap === 'square' ? rawCap : parent.lineCap;
+    const rawJoin = (styleProps['stroke-linejoin'] ?? attrs['stroke-linejoin'])?.toLowerCase();
+    const lineJoin: 'round' | 'miter' | 'bevel' | undefined =
+      rawJoin === 'round' || rawJoin === 'miter' || rawJoin === 'bevel' ? rawJoin : parent.lineJoin;
 
     if (tag === 'g') {
       if (!selfClosing) {
@@ -613,6 +623,8 @@ export function flattenSvgMarkupToPaths(
           stroke,
           strokeWidth: rawSw,
           fillRule,
+          lineCap,
+          lineJoin,
         });
       }
       continue;
@@ -642,6 +654,8 @@ export function flattenSvgMarkupToPaths(
       stroke,
       strokeWidth: scaledSw,
       fillRule,
+      lineCap,
+      lineJoin,
     });
   }
 

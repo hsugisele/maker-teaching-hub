@@ -48,6 +48,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 }) => {
   const [options, setOptions] = useState<SvgExportOptions>({
     convertTextToPath: true,
+    convertSymbolsToOutline: true,
     cutColor: DEFAULT_SVG_CUT_COLOR,
     holeColor: DEFAULT_SVG_HOLE_COLOR,
     engraveColor: DEFAULT_SVG_ENGRAVE_COLOR,
@@ -234,9 +235,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             )}
           </section>
 
-          {/* 2. Text-to-Path Strategy */}
+          {/* 2. Text & Symbol Outline Conversion */}
           <section className="rounded-xl border border-slate-200 p-4">
-            <h3 className="text-xs font-semibold text-slate-800">2. 文字向量化設定</h3>
+            <h3 className="text-xs font-semibold text-slate-800">2. 文字與圖案轉外框設定</h3>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button
                 type="button"
@@ -262,7 +263,24 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               </button>
             </div>
 
-            <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-700">
+            <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-blue-200 bg-blue-50/60 px-3 py-2 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                checked={options.convertSymbolsToOutline ?? true}
+                onChange={(e) =>
+                  setOptions((o) => ({ ...o, convertSymbolsToOutline: e.target.checked }))
+                }
+                className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
+              />
+              <span>
+                <strong className="font-semibold text-slate-900">圖案自動轉成閉合外框（筆畫外框化，推薦開啟）</strong>
+                <span className="mt-0.5 block text-[11px] text-slate-600">
+                  匯出 SVG 時先將所有內建圖案、手繪筆刷與自訂 SVG 的線條筆畫展開並合併為閉合外框路徑，避免匯入雷切或繪圖軟體後線寬消失。
+                </span>
+              </span>
+            </label>
+
+            <label className="mt-2 flex cursor-pointer items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-700">
               <input
                 type="checkbox"
                 checked={Boolean(options.flattenSvgToPolylines)}
