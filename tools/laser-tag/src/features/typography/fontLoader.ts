@@ -8,18 +8,50 @@ const customFontsRegistry = new Map<string, FontOption>();
 const customFontBuffers = new Map<string, ArrayBuffer>();
 
 const INTERNAL_FALLBACK_FONTS: Record<string, FontOption> = {
-  __cwtexkai__: {
-    id: '__cwtexkai__',
-    name: 'cwTeXKai 楷書',
-    categoryLabel: 'cwTeXKai',
-    cssFamily: '"cwTeXKai", serif',
+  __tw_kai__: {
+    id: '__tw_kai__',
+    name: 'TW-Kai 全字庫正楷',
+    categoryLabel: 'TW-Kai',
+    cssFamily: '"TW-Kai", "TW-MOE-Std-Kai CDN", serif',
+    licenseNote: 'CC BY-ND 3.0 TW / Open Government Data',
+    supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
+    woffUrls: { normal: '' },
+    cjkTtfUrls: {
+      normal: [
+        'https://cdn.jsdelivr.net/npm/@fontpkg/tw-moe-std-kai@4.0.0/edukai-4.0.ttf',
+        'https://cdn.jsdelivr.net/npm/@fontpkg/tw-kai@98.1.0/%E5%8F%B0%E6%B9%BE%E5%85%A8%E5%AD%97%E5%BA%93%E6%AD%A3%E6%A5%B7%E4%BD%93.ttf',
+      ],
+    },
+  },
+  __cwtexyuan__: {
+    id: '__cwtexyuan__',
+    name: 'cwTeXQYuan 圓體',
+    categoryLabel: 'cwTeXQYuan',
+    cssFamily: '"cwTeXQYuan CDN", ui-rounded, sans-serif',
     licenseNote: 'SIL OFL 1.1',
     supportsBuiltInCjkPath: true,
     preferTtfForAllText: true,
     woffUrls: { normal: '' },
     cjkTtfUrls: {
-      normal:
-        'https://cdn.jsdelivr.net/gh/l10n-tw/cwtex-q-fonts-TTFs@master/ttf/cwTeXQKai-Medium.ttf',
+      normal: [
+        'https://cdn.jsdelivr.net/gh/l10n-tw/cwtex-q-fonts-TTFs@master/ttf/cwTeXQYuan-Medium.ttf',
+      ],
+    },
+  },
+  __wenkai_mono__: {
+    id: '__wenkai_mono__',
+    name: 'LXGW WenKai Mono TC 等寬中文',
+    categoryLabel: 'LXGW WenKai Mono TC',
+    cssFamily: '"LXGW WenKai Mono TC CDN", monospace',
+    licenseNote: 'SIL OFL 1.1',
+    supportsBuiltInCjkPath: true,
+    preferTtfForAllText: true,
+    woffUrls: { normal: '' },
+    cjkTtfUrls: {
+      normal: [
+        'https://cdn.jsdelivr.net/gh/lxgw/LxgwWenKaiTC@main/fonts/TTF/LXGWWenKaiMonoTC-Regular.ttf',
+      ],
     },
   },
 };
@@ -71,22 +103,27 @@ export interface SvgPathLayer {
   syntheticBold: boolean;
 }
 
+function toUrlList(src: string | string[] | undefined): string[] {
+  if (!src) return [];
+  return Array.isArray(src) ? src.filter(Boolean) : [src];
+}
+
 function getFontVariantMeta(
   font: FontOption,
   bold: boolean,
   italic: boolean,
   useCjk: boolean
-): { url: string; hasNativeBold: boolean; hasNativeItalic: boolean } {
+): { urls: string[]; hasNativeBold: boolean; hasNativeItalic: boolean } {
   if (useCjk && font.cjkTtfUrls) {
     if (bold && font.cjkTtfUrls.bold) {
       return {
-        url: font.cjkTtfUrls.bold,
+        urls: toUrlList(font.cjkTtfUrls.bold),
         hasNativeBold: true,
         hasNativeItalic: false,
       };
     }
     return {
-      url: font.cjkTtfUrls.normal,
+      urls: toUrlList(font.cjkTtfUrls.normal),
       hasNativeBold: false,
       hasNativeItalic: false,
     };
@@ -94,34 +131,34 @@ function getFontVariantMeta(
 
   if (bold && italic && font.woffUrls.boldItalic) {
     return {
-      url: font.woffUrls.boldItalic,
+      urls: [font.woffUrls.boldItalic],
       hasNativeBold: true,
       hasNativeItalic: true,
     };
   }
   if (bold && font.woffUrls.bold) {
     return {
-      url: font.woffUrls.bold,
+      urls: [font.woffUrls.bold],
       hasNativeBold: true,
       hasNativeItalic: false,
     };
   }
   if (italic && font.woffUrls.italic) {
     return {
-      url: font.woffUrls.italic,
+      urls: [font.woffUrls.italic],
       hasNativeBold: false,
       hasNativeItalic: true,
     };
   }
   return {
-    url: font.woffUrls.normal,
+    urls: toUrlList(font.woffUrls.normal),
     hasNativeBold: false,
     hasNativeItalic: false,
   };
 }
 
-async function fetchAndParseFont(key: string, url: string): Promise<Font | null> {
-  if (!url) return null;
+async function fetchAndParseFontUrls(key: string, urls: string[]): Promise<Font | null> {
+  if (urls.length === 0) return null;
   if (parsedFontCache.has(key)) {
     return parsedFontCache.get(key) ?? null;
   }
@@ -129,19 +166,23 @@ async function fetchAndParseFont(key: string, url: string): Promise<Font | null>
   let promise = loadingPromises.get(key);
   if (!promise) {
     promise = (async () => {
-      try {
-        const response = await fetch(url);
-        if (!response.ok) return null;
-        const buffer = await response.arrayBuffer();
-        const font = opentype.parse(buffer);
-        parsedFontCache.set(key, font);
-        return font;
-      } catch {
-        return null;
-      } finally {
-        loadingPromises.delete(key);
+      for (const url of urls) {
+        if (!url) continue;
+        try {
+          const response = await fetch(url);
+          if (!response.ok) continue;
+          const buffer = await response.arrayBuffer();
+          const font = opentype.parse(buffer);
+          parsedFontCache.set(key, font);
+          return font;
+        } catch {
+          // Try next mirror URL
+        }
       }
-    })();
+      return null;
+    })().finally(() => {
+      loadingPromises.delete(key);
+    });
     loadingPromises.set(key, promise);
   }
 
@@ -178,7 +219,7 @@ export async function loadOpenTypeFontWithMeta(
   const useCjk = Boolean(fontOpt.cjkTtfUrls && (preferCjk || fontOpt.preferTtfForAllText));
   const meta = getFontVariantMeta(fontOpt, bold, italic, useCjk);
   const key = variantKey(fontOpt.id, meta.hasNativeBold, meta.hasNativeItalic, useCjk);
-  const font = await fetchAndParseFont(key, meta.url);
+  const font = await fetchAndParseFontUrls(key, meta.urls);
   if (font) {
     return {
       font,
@@ -187,11 +228,25 @@ export async function loadOpenTypeFontWithMeta(
     };
   }
 
-  // Fallback to bundled WOFF if TTF fetch failed (e.g. offline environment)
+  // If bold CJK weight failed across mirrors, retry normal CJK weight with synthetic bold
+  if (useCjk && meta.hasNativeBold && fontOpt.cjkTtfUrls?.normal) {
+    const normMeta = getFontVariantMeta(fontOpt, false, italic, true);
+    const normKey = variantKey(fontOpt.id, false, normMeta.hasNativeItalic, true);
+    const normFont = await fetchAndParseFontUrls(normKey, normMeta.urls);
+    if (normFont) {
+      return {
+        font: normFont,
+        hasNativeBold: false,
+        hasNativeItalic: normMeta.hasNativeItalic,
+      };
+    }
+  }
+
+  // Fallback to bundled WOFF if TTF/OTF fetch failed (e.g. offline environment)
   if (useCjk && fontOpt.woffUrls.normal) {
     const latMeta = getFontVariantMeta(fontOpt, bold, italic, false);
     const latKey = variantKey(fontOpt.id, latMeta.hasNativeBold, latMeta.hasNativeItalic, false);
-    const latFont = await fetchAndParseFont(latKey, latMeta.url);
+    const latFont = await fetchAndParseFontUrls(latKey, latMeta.urls);
     if (latFont) {
       return {
         font: latFont,
@@ -221,25 +276,25 @@ export async function loadOpenTypeFont(
 function getFallbackFontIds(fontId: string): string[] {
   switch (fontId) {
     case 'calligraphy':
-      return ['__cwtexkai__', 'serif', 'sans'];
+      return ['handwriting-wenkai', 'serif', 'sans'];
     case 'handwriting-tc':
-      return ['handwriting-wenkai', 'sans'];
+      return ['handwriting-wenkai', 'chenyuluoyan', 'sans'];
     case 'handwriting-wenkai':
-      return ['handwriting-tc', 'sans'];
+      return ['handwriting-tc', 'sans', 'serif'];
     case 'chenyuluoyan':
-      return ['handwriting-tc', 'sans'];
+      return ['handwriting-wenkai', 'handwriting-tc', 'sans'];
     case 'rounded':
-      return ['sans'];
+      return ['__cwtexyuan__', 'handwriting-wenkai', 'sans'];
     case 'serif':
-      return ['sans'];
+      return ['handwriting-wenkai', 'sans'];
     case 'mono':
-      return ['sans'];
+      return ['__wenkai_mono__', 'handwriting-wenkai', 'sans'];
     case 'handwriting':
-      return ['handwriting-tc', 'sans'];
+      return ['handwriting-wenkai', 'handwriting-tc', 'chenyuluoyan', 'sans'];
     case 'sans':
-      return [];
+      return ['handwriting-wenkai', 'serif', 'chenyuluoyan'];
     default:
-      return ['sans'];
+      return ['handwriting-wenkai', 'sans'];
   }
 }
 
@@ -317,8 +372,12 @@ export async function loadTextFontChain(
 }
 
 export async function preloadBuiltinFonts(): Promise<void> {
+  // Only preload lightweight bundled local WOFF fonts; multi-megabyte CJK vector fonts
+  // are loaded lazily on demand via preloadProjectTextFonts / export to avoid network congestion.
   await Promise.all(
-    BUILTIN_FONTS.map((f) => loadOpenTypeFont(f.id, false, false, false))
+    BUILTIN_FONTS.filter((f) => !f.cjkTtfUrls && f.woffUrls.normal).map((f) =>
+      fetchAndParseFontUrls(variantKey(f.id, false, false, false), toUrlList(f.woffUrls.normal))
+    )
   );
 }
 
